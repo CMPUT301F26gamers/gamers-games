@@ -26,50 +26,48 @@ fun MyReservationsScreen(
 ) {
     val myCampsiteIds = campsiteRepo.getCampsitesByOwner(profile.uid).map { it.id }
 
-    // Base list of reservations relevant to this user
     val myReservations = reservationRepo.reservations.filter { res ->
         if (isOwnerView) res.campsiteId in myCampsiteIds
         else res.userId == profile.uid
     }
 
-    // State for the Owner Tabs
     var selectedTab by remember { mutableIntStateOf(0) }
-    val ownerTabs = listOf("Active", "Past", "Cancelled")
+    val tabs = listOf("Active", "Past", "Cancelled")
 
-    // State for dialogs
     var reservationToCancel by remember { mutableStateOf<Reservation?>(null) }
-    var reservationToReject by remember { mutableStateOf<Reservation?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().background(CampBackground)) {
-        ScreenHeader(title = if (isOwnerView) "Campsite Reservations" else "My Reservations", onBack = onBack)
+        ScreenHeader(
+            title = if (isOwnerView) "Campsite Reservations" else "My Reservations",
+            onBack = onBack
+        )
 
-        if (isOwnerView) {
-            PrimaryTabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = CampFieldGrey,
-                contentColor = CampGreen
-            ) {
-                ownerTabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        text = { Text(title, fontWeight = FontWeight.Bold, color = if (selectedTab == index) CampGreen else Color.DarkGray) }
-                    )
-                }
+        PrimaryTabRow(
+            selectedTabIndex = selectedTab,
+            containerColor = CampFieldGrey,
+            contentColor = CampGreen
+        ) {
+            tabs.forEachIndexed { index, title ->
+                Tab(
+                    selected = selectedTab == index,
+                    onClick = { selectedTab = index },
+                    text = {
+                        Text(
+                            title,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selectedTab == index) CampGreen else Color.DarkGray
+                        )
+                    }
+                )
             }
         }
 
-        val displayList = if (isOwnerView) {
-            when (selectedTab) {
-                0 -> myReservations.filter { it.status == ReservationStatus.ACTIVE }
-                1 -> myReservations.filter { it.status == ReservationStatus.PAST }
-                2 -> myReservations.filter { it.status == ReservationStatus.CANCELLED_BY_ENTRANT || it.status == ReservationStatus.REJECTED_BY_OWNER }
-                else -> emptyList()
-            }
-        } else {
-            // Entrant view split
-            if (selectedTab == 0) myReservations.filter { it.status == ReservationStatus.ACTIVE }
-            else myReservations.filter { it.status != ReservationStatus.ACTIVE }
+        // Determine which list to show based on the selected tab
+        val displayList = when (selectedTab) {
+            0 -> myReservations.filter { it.status == ReservationStatus.ACTIVE }
+            1 -> myReservations.filter { it.status == ReservationStatus.PAST }
+            2 -> myReservations.filter { it.status == ReservationStatus.CANCELLED_BY_ENTRANT || it.status == ReservationStatus.REJECTED_BY_OWNER }
+            else -> emptyList()
         }
 
         if (displayList.isEmpty()) {
@@ -86,7 +84,9 @@ fun MyReservationsScreen(
             ) {
                 items(displayList, key = { it.id }) { res ->
                     val campsiteName = campsiteRepo.get(res.campsiteId)?.name ?: "Unknown Campsite"
-                    val entrantName = profilesRepository.profiles.find { it.uid == res.userId }?.name ?: res.userId
+                    val entrantName =
+                        profilesRepository.profiles.find { it.uid == res.userId }?.name
+                            ?: res.userId
 
                     ReservationRow(
                         reservation = res,
@@ -94,8 +94,7 @@ fun MyReservationsScreen(
                         entrantName = entrantName,
                         isActive = res.status == ReservationStatus.ACTIVE,
                         isOwnerView = isOwnerView,
-                        onCancelClick = { reservationToCancel = res },
-                        onRejectClick = { reservationToReject = res }
+                        onCancelClick = { reservationToCancel = res }
                     )
                 }
             }
@@ -106,7 +105,7 @@ fun MyReservationsScreen(
         AlertDialog(
             onDismissRequest = { reservationToCancel = null },
             title = { Text("Cancel Reservation") },
-            text = { Text("Are you sure you want to cancel? This action cannot be undone.") },
+            text = { Text("Are you sure you want to cancel? This action cannot be undone and the dates will be freed up for others.") },
             confirmButton = {
                 TextButton(
                     modifier = Modifier.testTag("confirmCancel"),
@@ -116,25 +115,11 @@ fun MyReservationsScreen(
                     }
                 ) { Text("Yes, Cancel", color = CampRed) }
             },
-            dismissButton = { TextButton(onClick = { reservationToCancel = null }) { Text("Keep Reservation") } }
-        )
-    }
-
-    reservationToReject?.let { res ->
-        AlertDialog(
-            onDismissRequest = { reservationToReject = null },
-            title = { Text("Reject Reservation") },
-            text = { Text("Are you sure you want to reject this reservation? The entrant will be notified.") },
-            confirmButton = {
-                TextButton(
-                    modifier = Modifier.testTag("confirmReject"),
-                    onClick = {
-                        reservationRepo.rejectReservation(res)
-                        reservationToReject = null
-                    }
-                ) { Text("Reject", color = CampRed) }
-            },
-            dismissButton = { TextButton(onClick = { reservationToReject = null }) { Text("Cancel") } }
+            dismissButton = {
+                TextButton(onClick = {
+                    reservationToCancel = null
+                }) { Text("Keep Reservation") }
+            }
         )
     }
 }
@@ -147,7 +132,6 @@ fun ReservationRow(
     isActive: Boolean,
     isOwnerView: Boolean,
     onCancelClick: () -> Unit,
-    onRejectClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -158,7 +142,6 @@ fun ReservationRow(
     ) {
         Text(campsiteName, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.Black)
 
-        // Owner sees who booked it. Entrant just sees the reference number.
         if (isOwnerView) {
             Text("Entrant: $entrantName", fontSize = 14.sp, color = Color.DarkGray, fontWeight = FontWeight.Bold)
         } else {
@@ -169,15 +152,7 @@ fun ReservationRow(
 
         if (isActive) {
             Spacer(modifier = Modifier.height(12.dp))
-            if (isOwnerView) {
-                Button(
-                    onClick = onRejectClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = CampRed),
-                    modifier = Modifier.testTag("rejectButton_${reservation.id}")
-                ) {
-                    Text("Reject Reservation")
-                }
-            } else {
+            if (!isOwnerView) {
                 Button(
                     onClick = onCancelClick,
                     colors = ButtonDefaults.buttonColors(containerColor = CampRed),
@@ -185,6 +160,7 @@ fun ReservationRow(
                 ) {
                     Text("Cancel Reservation")
                 }
+            } else {
             }
         } else {
             val statusText = when (reservation.status) {

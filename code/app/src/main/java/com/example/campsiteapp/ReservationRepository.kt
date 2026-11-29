@@ -73,14 +73,4 @@ class ReservationRepository(
             .addOnSuccessListener { onDone(true) }
             .addOnFailureListener { onDone(false) }
     }
-
-    /**
-     * Rejects a reservation by changing its status.
-     */
-    fun rejectReservation(reservation: Reservation, onDone: (Boolean) -> Unit = {}) {
-        ref.document(reservation.id)
-            .update("status", ReservationStatus.REJECTED_BY_OWNER)
-            .addOnSuccessListener { onDone(true) }
-            .addOnFailureListener { onDone(false) }
-    }
 }
