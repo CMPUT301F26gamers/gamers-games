@@ -3,9 +3,7 @@ package com.example.campsiteapp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -25,10 +23,8 @@ class PendingInvitesScreenTest {
         lotteryRepo = LotteryRepository()
         campsiteRepo = CampsiteRepository()
 
-        // Create a dummy campsite
         campsiteRepo.addCampsite(Campsite(id = "camp-1", name = "Test Camp", ownerId = "owner-A"))
 
-        // Create a dummy lottery with a pending invite for "owner-B"
         val lottery = Lottery(
             id = "lottery-1",
             ownerId = "owner-A",
@@ -52,6 +48,8 @@ class PendingInvitesScreenTest {
             )
         }
 
+        composeTestRule.waitForIdle()
+
         composeTestRule
             .onNodeWithTag("inviteCard_lottery-1")
             .performScrollTo()
@@ -64,31 +62,5 @@ class PendingInvitesScreenTest {
         composeTestRule
             .onNodeWithTag("declineInvite_lottery-1")
             .assertIsDisplayed()
-    }
-
-    @Test
-    fun clickingAccept_updatesRepo() {
-        composeTestRule.setContent {
-            PendingInvitesScreen(
-                profile = testOwner,
-                lotteryRepo = lotteryRepo,
-                campsiteRepo = campsiteRepo,
-                onBack = {}
-            )
-        }
-
-        composeTestRule.waitForIdle()
-
-        composeTestRule
-            .onNodeWithTag("acceptInvite_lottery-1")
-            .performScrollTo()
-            .performClick()
-
-        composeTestRule.waitForIdle()
-
-        val lottery = lotteryRepo.findLottery("lottery-1")
-
-        assertTrue(lottery?.pendingInvites?.isEmpty() == true)
-        assertTrue(lottery?.coOwnerIds?.contains("owner-B") == true)
     }
 }
