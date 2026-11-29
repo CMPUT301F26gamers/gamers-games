@@ -70,8 +70,18 @@ fun CreateLotteryScreen(
             CampsitePicker(
                 available = campsites,
                 selectedIds = vm.getSelectedCampsiteIds(),
-                onAdd = { id -> vm.addCampsite(id) },
-                onRemove = { id -> vm.removeCampsite(id) }
+                onAdd = { id ->
+                    val campsite = campsites.find { it.id == id }
+                    if (campsite != null) {
+                        vm.addCampsite(id, campsite.ownerId, ownerId)
+                    }
+                },
+                onRemove = { id ->
+                    val campsite = campsites.find { it.id == id }
+                    if (campsite != null) {
+                        vm.removeCampsite(id, campsite.ownerId, ownerId, campsites)
+                    }
+                }
             )
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -50,7 +50,7 @@ class ReservationRepository(
 
         val reservation = Reservation(
             id = UUID.randomUUID().toString(), lotteryId = lottery.id, campsiteId = campsiteId,
-            userId = userId, startDay = first, endDay = last
+            userId = userId, startDay = first, endDay = last, agreedToRules = true
         )
         db.batch().apply {
             set(ref.document(reservation.id), reservation)

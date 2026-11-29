@@ -18,7 +18,11 @@ class Reservation(
     val startDay: Int = 0,
     val endDay: Int = 0,
     var status: ReservationStatus = ReservationStatus.ACTIVE,
+    val agreedToRules: Boolean = false
 )
+
+fun reservationOn(day: Int, reservations: List<Reservation>): Reservation? =
+    reservations.firstOrNull { day in it.startDay..it.endDay }
 
 enum class ReserveResult {
     SAVED,

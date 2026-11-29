@@ -53,6 +53,51 @@ class LotteryRepository (
     }
 
     /**
+     * Sends an invite to another campsite owner to join this lottery.
+     *
+     * @param lotteryId The ID of the lottery being shared.
+     * @param invitedOwnerId The ID of the owner being invited.
+     * @param onDone Called with true if the invite was saved successfully.
+     */
+    fun sendInvite(lotteryId: String, invitedOwnerId: String, onDone: (Boolean) -> Unit = {}) {
+        ref.document(lotteryId)
+            .update("pendingInvites", FieldValue.arrayUnion(invitedOwnerId))
+            .addOnSuccessListener { onDone(true) }
+            .addOnFailureListener { onDone(false) }
+    }
+
+    /**
+     * Accepts a pending lottery invite, moving the owner from pending to co-owners.
+     *
+     * @param lotteryId The ID of the lottery.
+     * @param ownerId The ID of the owner accepting the invite.
+     * @param onDone Called with true if successful.
+     */
+    fun acceptInvite(lotteryId: String, ownerId: String, onDone: (Boolean) -> Unit = {}) {
+        ref.document(lotteryId)
+            .update(
+                "pendingInvites", FieldValue.arrayRemove(ownerId),
+                "coOwnerIds", FieldValue.arrayUnion(ownerId)
+            )
+            .addOnSuccessListener { onDone(true) }
+            .addOnFailureListener { onDone(false) }
+    }
+
+    /**
+     * Declines a pending lottery invite.
+     *
+     * @param lotteryId The ID of the lottery.
+     * @param ownerId The ID of the owner declining the invite.
+     * @param onDone Called with true if successful.
+     */
+    fun declineInvite(lotteryId: String, ownerId: String, onDone: (Boolean) -> Unit = {}) {
+        ref.document(lotteryId)
+            .update("pendingInvites", FieldValue.arrayRemove(ownerId))
+            .addOnSuccessListener { onDone(true) }
+            .addOnFailureListener { onDone(false) }
+    }
+
+    /**
      * Creates a new lottery for one or more campsites and saves it
      *
      * The periods must follow this order: registration -> booking -> stay
@@ -71,6 +116,7 @@ class LotteryRepository (
     fun createLottery(
         ownerId: String,                       // new
         campsiteIds: List<String>,
+        ownersToInvite: List<String>,
         regStart: Date, regEnd: Date,
         bookStart: Date, bookEnd: Date,
         start: Date, end: Date,
@@ -96,12 +142,19 @@ class LotteryRepository (
         lottery.updateNumWinners(numWinners)
         lottery.updateWaitlistCapacity(waitlistCapacity)
 
-        save(lottery, onDone)
+        save(lottery) { success ->
+            if (success) {
+                for (invitedOwnerId in ownersToInvite) {
+                    sendInvite(lottery.id, invitedOwnerId)
+                }
+            }
+            onDone(success)
+        }
     }
 
     /** @return every lottery this owner created */
     fun getLotteriesByOwner(ownerId: String): List<Lottery> {
-        return lotteries.filter { it.ownerId == ownerId }
+        return lotteries.filter { it.isOwner(ownerId) }
     }
 
     /**
