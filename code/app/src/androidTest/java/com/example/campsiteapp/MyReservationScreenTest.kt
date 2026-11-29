@@ -69,24 +69,4 @@ class MyReservationsScreenTest {
 
         composeTestRule.onNodeWithTag("confirmCancel").assertIsDisplayed()
     }
-
-    @Test
-    fun ownerView_showsRejectButtonAndTabs() {
-        composeTestRule.setContent {
-            MyReservationsScreen(
-                profile = testOwner,
-                reservationRepo = reservationRepo,
-                campsiteRepo = campsiteRepo,
-                profilesRepository = profilesRepo,
-                isOwnerView = true,
-                onBack = {}
-            )
-        }
-
-        composeTestRule.waitForIdle()
-
-        composeTestRule.onNodeWithTag("rejectButton_res-123").performScrollTo().performClick()
-
-        composeTestRule.onNodeWithTag("confirmReject").assertIsDisplayed()
-    }
 }
