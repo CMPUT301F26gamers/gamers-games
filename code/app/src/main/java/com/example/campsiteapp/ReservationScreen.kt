@@ -18,7 +18,6 @@ import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +58,7 @@ fun ReservationScreen(
     userId: String,
     reservationRepo: ReservationRepository,
     lotteryRepo: LotteryRepository,
+    onReserved: (Reservation) -> Unit,
     onFinished: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -136,9 +136,9 @@ fun ReservationScreen(
                         enabled = valid && bookingOpen && agreed,
                         onClick = {
                             if (first != null && last != null) {
-                                reservationRepo.reserve(lottery, campsite.id, userId, first, last) { result ->
+                                reservationRepo.reserve(lottery, campsite.id, userId, first, last) { result, reservation ->
                                     when (result) {
-                                        ReserveResult.SAVED -> onFinished()
+                                        ReserveResult.SAVED -> if (reservation != null) onReserved(reservation)
                                         ReserveResult.TAKEN -> error = "Those dates were just taken. Please pick again."
                                         ReserveResult.BOOKING_CLOSED -> error = "Booking is closed."
                                         else -> error = "Couldn't save the reservation. Try again."

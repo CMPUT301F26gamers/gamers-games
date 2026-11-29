@@ -84,12 +84,22 @@ class ReservationScreenTest {
     private val reservationRepo = ReservationRepository(mockk<FirebaseFirestore>(relaxed = true))
     private val lotteryRepo = mockk<LotteryRepository>(relaxed = true)
 
-    private fun showScreen(lottery: Lottery, onFinished: () -> Unit = {}) {
+    private fun showScreen(
+        lottery: Lottery,
+        onReserved: (Reservation) -> Unit = {},
+        onFinished: () -> Unit = {}
+    ) {
         rule.setContent {
             CampsiteAppTheme {
                 ReservationScreen(
-                    lottery, Campsite(id = "c1", name = "Lakeside"), "u1",
-                    reservationRepo, lotteryRepo, onFinished, onBack = {}
+                    lottery = lottery,
+                    campsite = Campsite(id = "c1", name = "Lakeside", occupancy = 4),
+                    userId = "u1",
+                    reservationRepo = reservationRepo,
+                    lotteryRepo = lotteryRepo,
+                    onReserved = onReserved,
+                    onFinished = onFinished,
+                    onBack = {}
                 )
             }
         }
