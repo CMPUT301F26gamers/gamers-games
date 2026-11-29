@@ -1,6 +1,7 @@
 package com.example.campsiteapp
 
 import com.google.firebase.firestore.CollectionReference
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.*
@@ -277,5 +278,200 @@ class LotteryRepositoryTest {
         val entries = repo.waitlistEntries(l, mapOf())
 
         assertEquals("u9", entries.first().name)
+    }
+
+    @Test
+    fun drawDueLotteriesSendsNotificationToWinner() {
+
+        val notificationService =
+            mockk<NotificationService>(relaxed = true)
+
+        val repo = LotteryRepository(
+            ref = ref,
+            notificationService = notificationService
+        )
+
+        val lottery = Lottery(
+            id = "l1",
+            ownerId = "owner1",
+            campsiteIds = mutableListOf("camp1")
+        )
+
+        lottery.setPeriods(
+            date(1, 6, 2099),
+            date(9, 6, 2099),
+            date(10, 6, 2099),
+            date(19, 6, 2099),
+            date(20, 6, 2099),
+            date(25, 6, 2099)
+        )
+
+        lottery.waitlist.add("u1")
+
+        repo.lotteries.add(lottery)
+
+        repo.drawDueLotteries(afterReg)
+
+        verify {
+            notificationService.sendNotification(
+                senderId = "owner1",
+                recipientId = "u1",
+                title = "Lottery Result",
+                message = match {
+                    it.contains("Congratulations")
+                },
+                type = NotificationType.MESSAGE,
+                senderName = "System",
+                method = NotificationMethod.IN_APP
+            )
+        }
+    }
+
+    @Test
+    fun drawDueLotteriesSendsNotificationToLosers() {
+
+        val notificationService =
+            mockk<NotificationService>(relaxed = true)
+
+        val repo = LotteryRepository(
+            ref = ref,
+            notificationService = notificationService
+        )
+
+        val lottery = Lottery(
+            "l1",
+            ownerId = "owner1",
+            campsiteIds = mutableListOf("camp1")
+        )
+
+        repo.lotteries.add(lottery)
+
+        lottery.waitlist.addAll(
+            listOf("u1", "u2", "u3")
+        )
+
+        lottery.updateNumWinners(1)
+
+        repo.drawDueLotteries(afterReg)
+
+        verify(atLeast = 2) {
+            notificationService.sendNotification(
+                senderId = any(),
+                recipientId = any(),
+                title = "Lottery Result",
+                message = match {
+                    it.contains("lost")
+                },
+                type = NotificationType.MESSAGE,
+                senderName = "System",
+                method = NotificationMethod.IN_APP
+            )
+        }
+    }
+
+    @Test
+    fun drawDueLotteriesNotifiesEveryEntrant() {
+
+        val notificationService =
+            mockk<NotificationService>(relaxed = true)
+
+        val repo = LotteryRepository(
+            ref = ref,
+            notificationService = notificationService
+        )
+
+        val lottery = Lottery(
+            id = "l1",
+            ownerId = "owner1",
+            campsiteIds = mutableListOf("camp1")
+        )
+
+        lottery.setPeriods(
+            date(1, 6, 2099),
+            date(9, 6, 2099),
+            date(10, 6, 2099),
+            date(19, 6, 2099),
+            date(20, 6, 2099),
+            date(25, 6, 2099)
+        )
+
+        lottery.waitlist.addAll(
+            listOf("u1", "u2", "u3")
+        )
+
+        lottery.updateNumWinners(2)
+
+        repo.lotteries.add(lottery)
+
+        repo.drawDueLotteries(afterReg)
+
+        verify(exactly = 3) {
+            notificationService.sendNotification(
+                senderId = any(),
+                recipientId = any(),
+                title = any(),
+                message = any(),
+                type = any(),
+                senderName = any(),
+                method = any()
+            )
+        }
+    }
+
+    @Test
+    fun notificationContainsCampsiteName() {
+
+        val notificationService =
+            mockk<NotificationService>(relaxed = true)
+
+        val campsiteRepo =
+            mockk<CampsiteRepository>()
+
+        every {
+            campsiteRepo.get("camp1")
+        } returns Campsite(
+            id = "camp1",
+            name = "Camp Sunshine"
+        )
+
+        val repo = LotteryRepository(
+            ref = ref,
+            notificationService = notificationService,
+            campsiteRepository = campsiteRepo
+        )
+
+        val lottery = Lottery(
+            id = "l1",
+            ownerId = "owner1",
+            campsiteIds = mutableListOf("camp1")
+        )
+
+        lottery.setPeriods(
+            date(1, 6, 2099),
+            date(9, 6, 2099),
+            date(10, 6, 2099),
+            date(19, 6, 2099),
+            date(20, 6, 2099),
+            date(25, 6, 2099)
+        )
+        lottery.waitlist.add("u1")
+
+        repo.lotteries.add(lottery)
+
+        repo.drawDueLotteries(afterReg)
+
+        verify {
+            notificationService.sendNotification(
+                senderId = any(),
+                recipientId = any(),
+                title = any(),
+                message = match {
+                    it.contains("Camp Sunshine")
+                },
+                type = any(),
+                senderName = any(),
+                method = any()
+            )
+        }
     }
 }

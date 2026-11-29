@@ -18,9 +18,12 @@ import java.util.UUID
  * @property lotteries every lottery currently listed
  */
 class LotteryRepository (
-    private val ref: CollectionReference = Firebase.firestore.collection("lotteries")
+    private val ref: CollectionReference = Firebase.firestore.collection("lotteries"),
+    private val notificationService: NotificationService? = null,
+    private val campsiteRepository: CampsiteRepository? = null
 ) {
     val lotteries = mutableStateListOf<Lottery>()
+
 
     init {
         ref.addSnapshotListener { snapshot, error ->
@@ -36,8 +39,42 @@ class LotteryRepository (
     fun drawDueLotteries(now: Date, onDone: (Boolean) -> Unit = {}) {
         for (lottery in lotteries) {
             if (lottery.isDrawDue(now)) {
-                lottery.drawAutomatically(now)
+                val winners = lottery.drawAutomatically(now)
                 save(lottery, onDone)
+
+                val losers = lottery.waitlist.filter {
+                    it !in winners
+                }
+
+                val campsiteText = lottery.campsiteIds
+                    .mapNotNull {
+                        campsiteRepository?.get(it)?.name
+                    }
+                    .joinToString(", ")
+
+                for (winnerId in winners) {
+                    notificationService?.sendNotification(
+                        senderId = lottery.ownerId,
+                        recipientId = winnerId,
+                        title = "Lottery Result",
+                        message = "Congratulations! You won the lottery for $campsiteText.",
+                        type = NotificationType.MESSAGE,
+                        senderName = "System",
+                        method = NotificationMethod.IN_APP
+                    )
+                }
+
+                for (loserId in losers) {
+                    notificationService?.sendNotification(
+                        senderId = lottery.ownerId,
+                        recipientId = loserId,
+                        title = "Lottery Result",
+                        message = "Unfortunately you lost the lottery for $campsiteText",
+                        type = NotificationType.MESSAGE,
+                        senderName = "System",
+                        method = NotificationMethod.IN_APP
+                    )
+                }
             }
         }
     }
