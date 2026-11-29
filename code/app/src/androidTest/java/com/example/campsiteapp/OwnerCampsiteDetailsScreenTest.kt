@@ -17,6 +17,8 @@ class OwnerCampsiteDetailsScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private var viewedBookedDates = false
+
     @Before
     fun setUp() {
         val campsiteRepo = CampsiteRepositoryStud()
@@ -30,7 +32,8 @@ class OwnerCampsiteDetailsScreenTest {
                     uid = "1"
                 ),
                 onBack = {},
-                onUpdateDetails = { _, _ ->}
+                onUpdateDetails = { _, _ ->},
+                onViewBookedDates = { viewedBookedDates = true }
             )
         }
     }
@@ -146,5 +149,14 @@ class OwnerCampsiteDetailsScreenTest {
             .onNodeWithTag("campsiteQrCodeImage")
             .assertExists()
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun test_booked_dates_button() {
+        composeTestRule
+            .onNodeWithTag("bookedDatesButton")
+            .performScrollTo()
+            .performClick()
+        composeTestRule.runOnIdle { org.junit.Assert.assertTrue(viewedBookedDates) }
     }
 }

@@ -3,6 +3,7 @@ package com.example.campsiteapp
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +26,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +67,7 @@ fun ReservationScreen(
     val available = reservationRepo.availableDays(lottery, campsite.id)
     var error by remember { mutableStateOf<String?>(null) }
     var showDecline by remember { mutableStateOf(false) }
+    var agreed by remember { mutableStateOf(false) }
     val bookingOpen = lottery.isBookingOpen(Date())
 
     Column(Modifier.fillMaxSize().background(CampBackground)) {
@@ -114,8 +119,21 @@ fun ReservationScreen(
                     }
                     error?.let { FieldError(it) }
 
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 8.dp)
+                    ) {
+                        Checkbox(
+                            checked = agreed,
+                            onCheckedChange = { agreed = it },
+                            colors = CheckboxDefaults.colors(checkedColor = CampGreen, uncheckedColor = Color.White),
+                            modifier = Modifier.testTag("agreeCheckbox")
+                        )
+                        Text("I have read and agree to the campsite rules and policies", color = Color.White)
+                    }
+
                     Button(
-                        enabled = valid && bookingOpen,
+                        enabled = valid && bookingOpen && agreed,
                         onClick = {
                             if (first != null && last != null) {
                                 reservationRepo.reserve(lottery, campsite.id, userId, first, last) { result ->

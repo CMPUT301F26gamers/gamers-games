@@ -67,9 +67,12 @@ fun DashboardScreen(
 
         // Owner features
         if (profile?.hasRole(Roles.OWNER) == true) {
+//             if (profile?.hasRole(Roles.OWNER) == true) {
             DashboardButton("My Campsites", navController, "ownerCampsites")
             DashboardButton("Create Lottery", navController, "createLottery")
             DashboardButton("My Lotteries", navController, "ownerLotteries")
+            DashboardButton("Lottery Invites", navController, "pendingInvites")
+//             }
             DashboardButton("Register Campsite", navController, "registerCampsite")
             DashboardButton("Lottery Waitlist", navController, "ownerWaitlist")
             DashboardButton("View Reservations", navController, "ownerReservations")
