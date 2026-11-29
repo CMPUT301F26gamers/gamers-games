@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import com.example.campsiteapp.ui.theme.CampBackground
 import com.example.campsiteapp.ui.theme.CampError
 import com.example.campsiteapp.ui.theme.CampGreen
+import com.example.campsiteapp.ui.theme.CampLabelGrey
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.campsiteapp.ui.theme.CampsiteAppTheme
 
@@ -87,6 +87,7 @@ fun RegisterCampsiteScreen(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Campsite Name") },
+                colors = outlinedFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("nameInput")
             )
             if (nameError.isNotEmpty()) {
@@ -104,6 +105,7 @@ fun RegisterCampsiteScreen(
                 value = location,
                 onValueChange = { location = it },
                 label = { Text("Location") },
+                colors = outlinedFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("locationInput")
             )
             if (locationError.isNotEmpty()) {
@@ -123,6 +125,7 @@ fun RegisterCampsiteScreen(
                 label = { Text("Max guests") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
+                colors = outlinedFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("maxGuestsInput")
             )
             if (maxGuestsError.isNotEmpty()) {
@@ -141,6 +144,7 @@ fun RegisterCampsiteScreen(
                 onValueChange = { description = it },
                 label = { Text("Description (amenities)") },
                 minLines = 3,
+                colors = outlinedFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("descriptionInput")
             )
 
@@ -151,6 +155,7 @@ fun RegisterCampsiteScreen(
                 onValueChange = { tags = it },
                 label = { Text("Tags (separate with commas)") },
                 singleLine = true,
+                colors = outlinedFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("tagsInput")
             )
 
@@ -180,6 +185,19 @@ fun RegisterCampsiteScreen(
         }
     }
 }
+
+@Composable
+fun outlinedFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Color.White,
+    unfocusedTextColor = Color.White,
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    focusedBorderColor = CampGreen,
+    unfocusedBorderColor = Color.Gray,
+    focusedLabelColor = CampGreen,
+    unfocusedLabelColor = CampLabelGrey,
+    cursorColor = CampGreen
+)
 
 @Preview(showBackground = true, name = "Register Campsite Preview")
 @Composable

@@ -46,6 +46,7 @@ class LotteryRepositoryTest {
     private fun create(ids: List<String>, ownerId: String = "owner1") = repo.createLottery(
         ownerId = ownerId,
         campsiteIds = ids,
+        ownersToInvite = emptyList(),
         regStart = date(1, 6, 2099), regEnd = date(9, 6, 2099),
         bookStart = date(10, 6, 2099), bookEnd = date(19, 6, 2099),
         start = date(20, 6, 2099), end = date(25, 6, 2099),

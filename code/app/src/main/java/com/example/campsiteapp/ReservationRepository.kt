@@ -30,8 +30,11 @@ class ReservationRepository(
     }
 
     /** Days the user can pick for this campsite right now */
-    fun availableDays(lottery: Lottery, campsiteId: String): List<Int> =
-        availableDays(lottery, campsiteId, reservations)
+    fun availableDays(lottery: Lottery, campsiteId: String): List<Int> {
+        // Only look at ACTIVE reservations
+        val activeReservations = reservations.filter { it.status == ReservationStatus.ACTIVE }
+        return availableDays(lottery, campsiteId, activeReservations)
+    }
 
     /**
      * US 01.04.02: checks the rules, then saves the reservation and moves the user
@@ -47,7 +50,7 @@ class ReservationRepository(
 
         val reservation = Reservation(
             id = UUID.randomUUID().toString(), lotteryId = lottery.id, campsiteId = campsiteId,
-            userId = userId, startDay = first, endDay = last
+            userId = userId, startDay = first, endDay = last, agreedToRules = true
         )
         db.batch().apply {
             set(ref.document(reservation.id), reservation)
@@ -59,5 +62,15 @@ class ReservationRepository(
         }.commit()
             .addOnSuccessListener { onDone(ReserveResult.SAVED) }
             .addOnFailureListener { onDone(ReserveResult.INVALID) }
+    }
+
+    /**
+     * Cancels a reservation by changing its status
+     */
+    fun cancelReservation(reservation: Reservation, onDone: (Boolean) -> Unit = {}) {
+        ref.document(reservation.id)
+            .update("status", ReservationStatus.CANCELLED_BY_ENTRANT)
+            .addOnSuccessListener { onDone(true) }
+            .addOnFailureListener { onDone(false) }
     }
 }
