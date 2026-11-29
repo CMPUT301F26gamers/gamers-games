@@ -77,19 +77,15 @@ class PendingInvitesScreenTest {
             )
         }
 
-        // 1. Ensure the UI is fully loaded
         composeTestRule.waitForIdle()
 
-        // 2. Scroll to the button before clicking it
         composeTestRule
             .onNodeWithTag("acceptInvite_lottery-1")
-            .performScrollTo() // <-- ADD THIS
+            .performScrollTo()
             .performClick()
 
-        // 3. Wait for the background DB update to reflect in the UI
-        composeTestRule.waitForIdle() // <-- ADD THIS
+        composeTestRule.waitForIdle()
 
-        // 4. Now check the repo state
         val lottery = lotteryRepo.findLottery("lottery-1")
 
         assertTrue(lottery?.pendingInvites?.isEmpty() == true)
