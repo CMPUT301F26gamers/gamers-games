@@ -247,6 +247,35 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 )
             }
         }
+        // Entrant view
+        composable("myReservations") {
+            val profile = AppUser.profile
+            if (profile != null) {
+                MyReservationsScreen(
+                    profile = profile,
+                    reservationRepo = reservationRepo,
+                    campsiteRepo = campsiteRepo,
+                    profilesRepository = profilesRepository,
+                    isOwnerView = false,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
+
+        // Owner view
+        composable("ownerReservations") {
+            val profile = AppUser.profile
+            if (profile != null) {
+                MyReservationsScreen(
+                    profile = profile,
+                    reservationRepo = reservationRepo,
+                    campsiteRepo = campsiteRepo,
+                    profilesRepository = profilesRepository,
+                    isOwnerView = true,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
         composable("campsiteDetails/{campsiteID}") { backStackEntry ->
             val campsiteID = backStackEntry.arguments?.getString("campsiteID")
             println(campsiteID)
