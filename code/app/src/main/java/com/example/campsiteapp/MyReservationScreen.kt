@@ -145,10 +145,10 @@ fun ReservationRow(
         if (isOwnerView) {
             Text("Entrant: $entrantName", fontSize = 14.sp, color = Color.DarkGray, fontWeight = FontWeight.Bold)
         } else {
-            Text("Ref: #${reservation.id.take(8).uppercase()}", fontSize = 14.sp, color = Color.DarkGray)
+            Text("Ref: #${reservation.referenceNumber()}", fontSize = 14.sp, color = Color.DarkGray)
         }
 
-        Text("Days: ${reservation.startDay} to ${reservation.endDay}", fontSize = 14.sp, color = Color.Black)
+        Text("Dates: ${formatDayRange(reservation.startDay, reservation.endDay)}", fontSize = 14.sp, color = Color.Black)
 
         if (isActive) {
             Spacer(modifier = Modifier.height(12.dp))

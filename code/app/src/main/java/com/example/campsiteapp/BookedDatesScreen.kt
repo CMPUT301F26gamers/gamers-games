@@ -74,7 +74,7 @@ fun BookedDatesScreen(
                 } else {
                     Text("Entrant: " + (names[selected.userId] ?: selected.userId), color = Color.White, modifier = Modifier.testTag("bookedEntrant"))
                     Text("Guests: " + campsite.numGuests, color = Color.White)
-                    Text("Reference: " + selected.id.take(8).uppercase(), color = Color.White)
+                    Text("Reference: " + selected.referenceNumber(), color = Color.White)
                     Text("Agreed to rules: " + if (selected.agreedToRules) "Yes" else "No", color = Color.White)
                 }
             }

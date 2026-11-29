@@ -1,7 +1,9 @@
 package com.example.campsiteapp
 
+import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 
 /**
@@ -66,4 +68,18 @@ fun Int.toDate(): Date {
         clear()
         set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
     }.time
+}
+
+/**
+ * Formats an inclusive range of day numbers for display, e.g. "Jan 5, 2027 – Jan 7, 2027".
+ * A single-day range shows just one date.
+ *
+ * @param startDay first day (see [Date.toDay])
+ * @param endDay last day, inclusive
+ */
+fun formatDayRange(startDay: Int, endDay: Int): String {
+    val fmt = DateFormat.getDateInstance(DateFormat.MEDIUM)
+    val start = fmt.format(startDay.toDate())
+    val end = fmt.format(endDay.toDate())
+    return if (startDay == endDay) start else "$start – $end"
 }
