@@ -48,7 +48,8 @@ fun OwnerCampsiteDetailsScreen(
     profile: Profile,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
-    onUpdateDetails: (Campsite, Campsite) -> Unit
+    onUpdateDetails: (Campsite, Campsite) -> Unit,
+    onViewBookedDates: () -> Unit = {}
 ) {
     var newCampsiteName by remember { mutableStateOf("") }
     var newCampsiteLocation by remember { mutableStateOf("") }
@@ -177,6 +178,20 @@ fun OwnerCampsiteDetailsScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
+            Button(
+                onClick = onViewBookedDates,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CampGreenLight,
+                    contentColor = Color.Black
+                ),
+                modifier = Modifier
+                    .padding(vertical = 24.dp)
+                    .testTag("bookedDatesButton")
+            ) {
+                Text(
+                    text = "Booked Dates"
+                )
+            }
             Button(
                 onClick = { showEditFields = !showEditFields},
                 colors = ButtonDefaults.buttonColors(

@@ -243,7 +243,19 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     campsite = campsite,
                     profile = profile,
                     onBack = { navController.popBackStack() },
-                    onUpdateDetails = { old, new -> campsiteRepo.updateCampsite(old, new) }
+                    onUpdateDetails = { old, new -> campsiteRepo.updateCampsite(old, new) },
+                    onViewBookedDates = { navController.navigate("bookedDates/${campsite.id}") }
+                )
+            }
+        }
+        composable("bookedDates/{campsiteID}") { backStackEntry ->
+            val campsite = campsiteRepo.get(backStackEntry.arguments?.getString("campsiteID"))
+            if (campsite != null) {
+                BookedDatesScreen(
+                    campsite = campsite,
+                    reservations = reservationRepo.reservations.filter { it.campsiteId == campsite.id },
+                    names = profilesRepository.profiles.associate { it.uid to it.name },
+                    onBack = { navController.popBackStack() }
                 )
             }
         }

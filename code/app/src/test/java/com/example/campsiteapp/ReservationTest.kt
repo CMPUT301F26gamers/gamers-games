@@ -136,4 +136,18 @@ class ReservationTest {
         assertTrue("u1" in l.declined)
         assertTrue(l.winners.isEmpty())
     }
+
+    @Test
+    fun reservationOn_findsTheReservationCoveringThatDay() {
+        val r = taken("c1", 21, 23)
+        assertSame(r, reservationOn(day(22), listOf(taken("c1", 24, 25), r)))
+        assertSame(r, reservationOn(day(21), listOf(r)))
+        assertSame(r, reservationOn(day(23), listOf(r)))
+    }
+
+    @Test
+    fun reservationOn_isNullForAnUnbookedDay() {
+        assertNull(reservationOn(day(20), listOf(taken("c1", 21, 23))))
+        assertNull(reservationOn(day(20), emptyList()))
+    }
 }
