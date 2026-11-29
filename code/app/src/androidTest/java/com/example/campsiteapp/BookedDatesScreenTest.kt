@@ -36,7 +36,7 @@ class BookedDatesScreenTest {
     @Test
     fun withReservations_showsCalendar() {
         val today = Date().toDay()
-        showScreen(listOf(Reservation("r1", "L1", "c1", "u1", today, today + 1, true)))
+        showScreen(listOf(Reservation("r1", "L1", "c1", "u1", today, today + 1, ReservationStatus.ACTIVE)))
         rule.onNodeWithTag("bookedCalendar").assertExists()
         rule.onNodeWithTag("noBookedDates").assertDoesNotExist()
         rule.onNodeWithText("Tap a booked date to see the reservation").assertExists()
