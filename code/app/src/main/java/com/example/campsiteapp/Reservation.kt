@@ -2,6 +2,13 @@ package com.example.campsiteapp
 
 import java.util.Date
 
+enum class ReservationStatus {
+    ACTIVE,
+    CANCELLED_BY_ENTRANT,
+    REJECTED_BY_OWNER,
+    PAST
+}
+
 /** A saved reservation. Days are day numbers (see Date.toDay) and both ends are inclusive. */
 class Reservation(
     val id: String = "",
@@ -10,6 +17,7 @@ class Reservation(
     val userId: String = "",
     val startDay: Int = 0,
     val endDay: Int = 0,
+    var status: ReservationStatus = ReservationStatus.ACTIVE,
     val agreedToRules: Boolean = false
 )
 
@@ -30,7 +38,7 @@ enum class ReserveResult {
  * To change the capacity rule later, this is the only function that needs to change.
  */
 fun availableDays(lottery: Lottery, campsiteId: String, all: List<Reservation>): List<Int> {
-    val taken = all.filter { it.campsiteId == campsiteId }
+    val taken = all.filter { it.campsiteId == campsiteId && it.status == ReservationStatus.ACTIVE }
         .flatMap { it.startDay..it.endDay }
         .toSet()
     return (lottery.lotteryStart.toDay()..lottery.lotteryEnd.toDay()).filter { it !in taken }
