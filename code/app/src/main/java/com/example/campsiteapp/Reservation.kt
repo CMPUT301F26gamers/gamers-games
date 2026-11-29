@@ -17,7 +17,7 @@ class Reservation(
     val userId: String = "",
     val startDay: Int = 0,
     val endDay: Int = 0,
-    var status: ReservationStatus = ReservationStatus.ACTIVE
+    var status: ReservationStatus = ReservationStatus.ACTIVE,
 )
 
 enum class ReserveResult {
