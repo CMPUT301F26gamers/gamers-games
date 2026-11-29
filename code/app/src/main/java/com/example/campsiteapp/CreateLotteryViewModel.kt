@@ -27,6 +27,7 @@ class CreateLotteryViewModel(
     // mutableStateOf notifies Compose to update the UI
 
     private var _selectedCampsiteIds by mutableStateOf<List<String>>(emptyList())
+    private var _ownersToInvite by mutableStateOf<List<String>>(emptyList())
     private var _winnersText by mutableStateOf("1")
     private var _capacityText by mutableStateOf("")
     private var _registrationStart by mutableStateOf<Date?>(null)
@@ -56,19 +57,39 @@ class CreateLotteryViewModel(
 
     /**
      * Adds a campsite to the lottery being created.
+     * If the campsite is owned by someone else, their ID is tracked so they can be invited.
+     *
      * @param id the campsite's ID
+     * @param campsiteOwnerId the ID of the owner of the campsite
+     * @param currentUserId the ID of the user creating the lottery
      */
-    fun addCampsite(id: String) {
+    fun addCampsite(id: String, campsiteOwnerId: String, currentUserId: String) {
         _selectedCampsiteIds = _selectedCampsiteIds + id
+        if (campsiteOwnerId != currentUserId && campsiteOwnerId !in _ownersToInvite) {
+            _ownersToInvite = _ownersToInvite + campsiteOwnerId
+        }
         _error = null
     }
 
     /**
      * Removes a campsite from the lottery being created.
+     * If no other selected campsites are owned by the invited owner, they are removed from the invite list.
+     *
      * @param id the campsite's ID
+     * @param campsiteOwnerId the ID of the owner of the campsite being removed
+     * @param currentUserId the ID of the user creating the lottery
+     * @param allCampsites the full list of available campsites (to check for remaining ones)
      */
-    fun removeCampsite(id: String) {
+    fun removeCampsite(id: String, campsiteOwnerId: String, currentUserId: String, allCampsites: List<Campsite>) {
         _selectedCampsiteIds = _selectedCampsiteIds - id
+
+        val stillHasCampsitesFromOwner = _selectedCampsiteIds.any { selectedId ->
+            allCampsites.find { it.id == selectedId }?.ownerId == campsiteOwnerId
+        }
+
+        if (!stillHasCampsitesFromOwner && campsiteOwnerId != currentUserId) {
+            _ownersToInvite = _ownersToInvite - campsiteOwnerId
+        }
         _error = null
     }
 
@@ -168,6 +189,7 @@ class CreateLotteryViewModel(
             repo.createLottery(
                 ownerId = ownerId,
                 campsiteIds = _selectedCampsiteIds,
+                ownersToInvite = _ownersToInvite,
                 regStart = regStart,
                 regEnd = regEnd,
                 bookStart = bookStart, bookEnd = bookEnd,

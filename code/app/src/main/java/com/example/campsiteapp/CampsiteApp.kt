@@ -128,7 +128,7 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     onBack = { navController.popBackStack() },
                     onCreated = { navController.popBackStack() },
                     ownerId = profile.uid,
-                    campsites = campsiteRepo.getCampsitesByOwner(profile.uid),
+                    campsites = campsiteRepo.campsites,
                     vm = vm
                 )
             }
@@ -255,6 +255,17 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     campsite = campsite,
                     reservations = reservationRepo.reservations.filter { it.campsiteId == campsite.id },
                     names = profilesRepository.profiles.associate { it.uid to it.name },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
+        composable("pendingInvites") {
+            val profile = AppUser.profile
+            if (profile != null) {
+                PendingInvitesScreen(
+                    profile = profile,
+                    lotteryRepo = lotteryRepo,
+                    campsiteRepo = campsiteRepo,
                     onBack = { navController.popBackStack() }
                 )
             }
