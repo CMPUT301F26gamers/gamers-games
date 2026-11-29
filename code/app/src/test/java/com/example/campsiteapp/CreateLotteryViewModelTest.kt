@@ -91,7 +91,8 @@ class CreateLotteryViewModelTest {
                 any(),
                 any(),
                 any(),
-                any())
+                any(),
+                 onDone = any())
         }
     }
 
@@ -113,7 +114,9 @@ class CreateLotteryViewModelTest {
                 any(),
                 any(),
                 any(),
-                any())
+                any(),
+                 onDone = any()
+            )
         }
     }
 
@@ -131,7 +134,9 @@ class CreateLotteryViewModelTest {
                 any(),
                 any(),
                 any(),
-                any())
+                any(),
+                 onDone = any()
+            )
         } throws IllegalArgumentException("Stay must start after booking ends")
         vm.createLottery("owner1")
         assertEquals("Stay must start after booking ends", vm.getError())
@@ -153,7 +158,9 @@ class CreateLotteryViewModelTest {
                 any(),
                 any(),
                 any(),
-                any())
+                any(),
+                 onDone = any()
+            )
         } answers {
             lastArg<(Boolean) -> Unit>().invoke(true)
         }
@@ -180,7 +187,9 @@ class CreateLotteryViewModelTest {
                 any(),
                 any(),
                 any(),
-                any())
+                any(),
+                 onDone = any()
+            )
         } answers {
             lastArg<(Boolean) -> Unit>().invoke(false)
         }

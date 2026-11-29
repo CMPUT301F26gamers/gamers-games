@@ -27,6 +27,8 @@ import kotlin.random.Random
 class Lottery(
     val id: String = "",
     val ownerId: String = "",
+    val coOwnerIds: MutableList<String> = mutableListOf(),
+    val pendingInvites: MutableList<String> = mutableListOf(),
     val campsiteIds: MutableList<String> = mutableListOf(),
     var lotteryStart: Date = Date(),
     var lotteryEnd: Date = Date(),
@@ -231,6 +233,16 @@ class Lottery(
         if (!isBookingOpen(now) || !winners.remove(userId)) return false
         declined.add(userId)
         return true
+    }
+
+    /**
+     * Checks if the given user is the main owner or an accepted co-owner.
+     *
+     * @param userId The ID of the user to check.
+     * @return true if they have ownership rights over this lottery.
+     */
+    fun isOwner(userId: String): Boolean {
+        return userId == ownerId || userId in coOwnerIds
     }
 
     private fun startOfToday(now: Date): Date {

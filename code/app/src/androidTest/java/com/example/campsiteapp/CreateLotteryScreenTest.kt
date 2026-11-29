@@ -125,7 +125,9 @@ class CreateLotteryScreenTest {
                 any(),
                 any(),
                 any(),
-                any())
+                any(),
+                 onDone = any()
+            )
         } answers {
             lastArg<(Boolean) -> Unit>().invoke(true)
         }
