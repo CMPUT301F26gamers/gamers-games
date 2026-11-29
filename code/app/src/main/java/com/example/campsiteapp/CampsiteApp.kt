@@ -64,8 +64,24 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     userId = profile.uid,
                     reservationRepo = reservationRepo,
                     lotteryRepo = lotteryRepo,
+                    onReserved = { reservation ->
+                        navController.navigate("confirmation/${reservation.id}") {
+                            popUpTo("reserve/{lotteryId}/{campsiteId}") { inclusive = true }
+                        }
+                    },
                     onFinished = { navController.popBackStack() },
                     onBack = { navController.popBackStack() }
+                )
+            }
+        }
+        composable("confirmation/{reservationId}") { entry ->
+            val id = entry.arguments?.getString("reservationId")
+            val reservation = reservationRepo.reservations.firstOrNull { it.id == id }
+            if (reservation != null) {
+                ReservationConfirmationScreen(
+                    reservation = reservation,
+                    campsite = campsiteRepo.get(reservation.campsiteId),
+                    onDone = { navController.popBackStack("dashboard", inclusive = false) }
                 )
             }
         }
