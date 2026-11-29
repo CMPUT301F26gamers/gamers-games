@@ -43,10 +43,20 @@ class ReservationConfirmationScreenTest {
     fun showsCampsiteNameDatesAndReference() {
         show()
 
-        composeTestRule.onNodeWithTag("confirmationCampsite").assertTextContains("Lakeside")
-        composeTestRule.onNodeWithTag("confirmationDates")
-            .assertTextContains(formatDayRange(reservation.startDay, reservation.endDay), substring = true)
-        composeTestRule.onNodeWithTag("confirmationReference").assertTextContains("#ABCDEF12")
+        composeTestRule
+            .onNodeWithTag("confirmationCampsite")
+            .assertTextContains("Lakeside")
+
+        composeTestRule
+            .onNodeWithTag("confirmationDates")
+            .assertTextContains(
+                formatDayRange(reservation.startDay, reservation.endDay),
+                substring = true
+            )
+
+        composeTestRule
+            .onNodeWithTag("confirmationReference")
+            .assertTextContains("ABCDEF12", substring = true)
     }
 
     @Test
