@@ -1,6 +1,8 @@
 package com.example.campsiteapp
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -131,5 +133,14 @@ class ReservationScreenTest {
 
         rule.waitForIdle()
         assertEquals(1, finished)
+    }
+
+    @Test
+    fun agreeCheckboxStartsUncheckedAndCanBeTicked() {
+        showScreen(openLottery(listOf("u1")))
+        rule.onNodeWithTag("agreeCheckbox").assertIsOff()
+        rule.onNodeWithTag("agreeCheckbox").performClick()
+        rule.onNodeWithTag("agreeCheckbox").assertIsOn()
+        rule.onNodeWithTag("confirmButton").assertIsNotEnabled()
     }
 }
