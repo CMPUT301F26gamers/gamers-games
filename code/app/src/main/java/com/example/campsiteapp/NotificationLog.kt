@@ -12,6 +12,23 @@ enum class NotificationType {
     EVENT_UPDATE
 }
 
+/**
+ * Campsite class that holds information about each Notification.
+ *
+ * Stores specific information such as the id, senderID, recipientID, senderName, recipientName,
+ * method, type, title, message and timestamp
+ *
+ * @property id The unique identifier for the Notification
+ * @property senderId The ID of the sender
+ * @property recipientId The ID of the recipient
+ * @property senderName The name of the sender
+ * @property recipientName The name of the recipient
+ * @property method The method by which the notification was sent
+ * @property type The type of notification
+ * @property title The title of the notification
+ * @property message The message of the notification
+ * @property timestamp The timestamp that the notification was sent at
+ */
 data class NotificationLog (
     val id: String = "",
     val senderId: String = "",

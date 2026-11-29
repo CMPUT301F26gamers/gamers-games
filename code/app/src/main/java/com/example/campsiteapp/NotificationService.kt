@@ -10,12 +10,14 @@ class NotificationService(
         senderId: String,
         senderName: String,
         recipientId: String,
-        recipientName: String,
+        recipientName: String = "",
         title: String,
         message: String,
         type: NotificationType,
         method: NotificationMethod = NotificationMethod.IN_APP
     ) {
+        val profile = AppUser.profile
+
 
         val notification = NotificationLog(
             id = UUID.randomUUID().toString(),
@@ -31,9 +33,5 @@ class NotificationService(
         )
 
         notificationRepository.addNotification(notification)
-
-        // Later:
-        // NotificationHelper.showNotification(...)
-        // Email sending logic
     }
 }

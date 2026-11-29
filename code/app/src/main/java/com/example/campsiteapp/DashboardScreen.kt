@@ -44,6 +44,7 @@ fun DashboardScreen(
         // Common features
         DashboardButton("Campsites", navController, "campsites")
         DashboardButton("My Profile", navController, "profile")
+        DashboardButton("Notifications", navController, "userNotifications")
         Button(
             onClick = {
                 navController.navigate("scanner")
@@ -83,7 +84,7 @@ fun DashboardScreen(
             DashboardButton("Profiles", navController, "browseProfiles")
             DashboardButton("Images", navController, "browseImages")
 //            DashboardButton("Images",  navController, "")
-//            DashboardButton("Notification Logs", navController, "")
+            DashboardButton("Notification Logs", navController, "adminNotifications")
         }
 
         Spacer(modifier = Modifier.weight(1f))
