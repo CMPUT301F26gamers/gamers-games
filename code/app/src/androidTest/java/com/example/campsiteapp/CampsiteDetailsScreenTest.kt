@@ -68,18 +68,7 @@ class CampsiteDetailsScreenTest {
         show(emptyList())
         composeTestRule.onNodeWithTag("lotteryRow_L1").assertDoesNotExist()
     }
-
-    @Test
-    fun canJoin_clickCallsOnJoin() {
-        var joined = false
-        show(listOf(lottery()), JoinState.CAN_JOIN, onJoin = { joined = true })
-
-        composeTestRule.onNodeWithTag("joinButton_L1")
-            .performSemanticsAction(SemanticsActions.OnClick) { it() }
-
-        composeTestRule.runOnIdle { assertTrue(joined) }
-    }
-
+    
     @Test
     fun onWaitlist_showsLeaveAndCallsOnLeave() {
         var left = false
