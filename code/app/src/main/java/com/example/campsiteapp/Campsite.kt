@@ -33,7 +33,8 @@ data class Campsite(
     var description: String = "",
     var averageRating: Double = 0.0,
     var tags: List<String> = listOf(),
-    var ratings: List<Rating> = emptyList()
+    var ratings: List<Rating> = emptyList(),
+    var pricePerDay: Double = 0.0
 //    val ratings: MutableList<Rating> = mutableListOf()
 ) {
 //    val ratings = mutableStateListOf<Rating>()
