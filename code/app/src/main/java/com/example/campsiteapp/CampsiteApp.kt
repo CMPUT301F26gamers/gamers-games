@@ -217,17 +217,14 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
             val profile = AppUser.profile
             if (profile != null) {
                 RegisterCampsiteScreen(
-                    onRegister = { name, location, maxGuests, description, tags ->
+                    onRegister = { name, location, maxGuests, description, tags, price ->
                         campsiteRepo.addCampsite(
                             Campsite(
                                 id = UUID.randomUUID().toString(),
-                                name = name,
-                                location = location,
-                                numGuests = maxGuests,
-                                occupancy = maxGuests,
-                                ownerId = profile.uid,
-                                description = description,
-                                tags = tags
+                                name = name, location = location,
+                                numGuests = maxGuests, occupancy = maxGuests,
+                                ownerId = profile.uid, description = description,
+                                tags = tags, pricePerDay = price
                             )
                         )
                         navController.popBackStack()

@@ -31,7 +31,7 @@ import com.example.campsiteapp.ui.theme.CampsiteAppTheme
  */
 @Composable
 fun RegisterCampsiteScreen(
-    onRegister: (name: String, location: String, maxGuests: Int, description: String, tags: List<String>) -> Unit,
+    onRegister: (name: String, location: String, maxGuests: Int, description: String, tags: List<String>, pricePerDay: Double) -> Unit,
     onBack: () -> Unit
 ) {
     var name by remember { mutableStateOf("") }
@@ -43,6 +43,8 @@ fun RegisterCampsiteScreen(
     var locationError by remember { mutableStateOf("") }
     var maxGuestsError by remember { mutableStateOf("") }
     val validator = remember { CampsiteValidator() }
+    var price by remember { mutableStateOf("") }
+    var priceError by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -140,6 +142,21 @@ fun RegisterCampsiteScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             OutlinedTextField(
+                value = price,
+                onValueChange = { price = it },
+                label = { Text("Price per day (\$)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                colors = outlinedFieldColors(),
+                modifier = Modifier.fillMaxWidth().testTag("priceInput")
+            )
+            if (priceError.isNotEmpty()) {
+                Text(priceError, color = CampError, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
                 label = { Text("Description (amenities)") },
@@ -166,14 +183,13 @@ fun RegisterCampsiteScreen(
                     nameError = if (validator.isValidName(name)) "" else "Name can't be empty"
                     locationError = if (validator.isValidLocation(location)) "" else "Location can't be empty"
                     maxGuestsError = if (validator.isValidMaxGuests(maxGuests)) "" else "Max guests must be a whole number of 1 or more"
+                    priceError = if (validator.isValidPrice(price)) "" else "Enter a price of 0 or more"
 
-                    if (nameError.isEmpty() && locationError.isEmpty() && maxGuestsError.isEmpty()) {
+                    if (nameError.isEmpty() && locationError.isEmpty() && maxGuestsError.isEmpty() && priceError.isEmpty()) {
                         onRegister(
-                            name.trim(),
-                            location.trim(),
-                            maxGuests.trim().toInt(),
-                            description.trim(),
-                            validator.parseTags(tags)
+                            name.trim(), location.trim(), maxGuests.trim().toInt(),
+                            description.trim(), validator.parseTags(tags),
+                            price.trim().toDoubleOrNull() ?: 0.0
                         )
                     }
                 },
@@ -204,7 +220,7 @@ fun outlinedFieldColors() = OutlinedTextFieldDefaults.colors(
 fun RegisterCampsiteScreenPreview() {
     CampsiteAppTheme {
         RegisterCampsiteScreen(
-            onRegister = { _, _, _, _, _ -> },
+            onRegister = { _, _, _, _, _, _ -> },
             onBack = {}
         )
     }

@@ -224,6 +224,10 @@ fun ReservationRow(
 
         Text("Dates: ${formatDayRange(reservation.startDay, reservation.endDay)}", fontSize = 14.sp, color = Color.Black)
 
+        if (reservation.pricePerDay > 0.0) {
+            Text("Total: ${formatPrice(reservation.totalPrice())}", fontSize = 14.sp, color = Color.Black)
+        }
+
         if (isActive || isAdminView) {
             Spacer(modifier = Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

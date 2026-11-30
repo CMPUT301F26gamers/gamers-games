@@ -60,6 +60,14 @@ fun ReservationConfirmationScreen(
                 color = Color.Black,
                 modifier = Modifier.testTag("confirmationDates")
             )
+            if (reservation.pricePerDay > 0.0) {
+                Text(
+                    "Total: ${formatPrice(reservation.totalPrice())} " +
+                            "(${reservation.days()} days × ${formatPrice(reservation.pricePerDay)})",
+                    color = Color.Black,
+                    modifier = Modifier.testTag("confirmationTotal")
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Text(
                 "Reference: #${reservation.referenceNumber()}",
