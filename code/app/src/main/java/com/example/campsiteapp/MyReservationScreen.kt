@@ -22,24 +22,30 @@ fun MyReservationsScreen(
     campsiteRepo: CampsiteRepository,
     profilesRepository: ProfileRepository,
     isOwnerView: Boolean = false,
+    isAdminView: Boolean = false,
     onOpenChat: (Reservation) -> Unit,
     onBack: () -> Unit
 ) {
+    if (isAdminView && !profile.hasRole(Roles.ADMIN)) return
+
     val myCampsiteIds = campsiteRepo.getCampsitesByOwner(profile.uid).map { it.id }
 
     val myReservations = reservationRepo.reservations.filter { res ->
-        if (isOwnerView) res.campsiteId in myCampsiteIds
+        if (isAdminView) true
+        else if (isOwnerView) res.campsiteId in myCampsiteIds
         else res.userId == profile.uid
     }
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Active", "Past", "Cancelled")
+    val tabs = if (isAdminView) listOf("All", "Active", "Past", "Cancelled")
+        else listOf("Active", "Past", "Cancelled")
 
     var reservationToCancel by remember { mutableStateOf<Reservation?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().background(CampBackground)) {
         ScreenHeader(
-            title = if (isOwnerView) "Campsite Reservations" else "My Reservations",
+            title = if (isAdminView) "All Reservations"
+                else if (isOwnerView) "Campsite Reservations" else "My Reservations",
             onBack = onBack
         )
 
@@ -64,7 +70,8 @@ fun MyReservationsScreen(
         }
 
         // Determine which list to show based on the selected tab
-        val displayList = when (selectedTab) {
+        val displayList = if (isAdminView && selectedTab == 0) myReservations
+        else when (if (isAdminView) selectedTab - 1 else selectedTab) {
             0 -> myReservations.filter { it.status == ReservationStatus.ACTIVE }
             1 -> myReservations.filter { it.status == ReservationStatus.PAST }
             2 -> myReservations.filter { it.status == ReservationStatus.CANCELLED_BY_ENTRANT || it.status == ReservationStatus.REJECTED_BY_OWNER }
@@ -95,6 +102,7 @@ fun MyReservationsScreen(
                         entrantName = entrantName,
                         isActive = res.status == ReservationStatus.ACTIVE,
                         isOwnerView = isOwnerView,
+                        isAdminView = isAdminView,
                         onCancelClick = { reservationToCancel = res },
                         onOpenChat = { onOpenChat(res) }
                     )
@@ -133,6 +141,7 @@ fun ReservationRow(
     entrantName: String,
     isActive: Boolean,
     isOwnerView: Boolean,
+    isAdminView: Boolean = false,
     onCancelClick: () -> Unit,
     onOpenChat: () -> Unit,
 ) {
@@ -145,7 +154,7 @@ fun ReservationRow(
     ) {
         Text(campsiteName, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.Black)
 
-        if (isOwnerView) {
+        if (isOwnerView || isAdminView) {
             Text("Entrant: $entrantName", fontSize = 14.sp, color = Color.DarkGray, fontWeight = FontWeight.Bold)
         } else {
             Text("Ref: #${reservation.referenceNumber()}", fontSize = 14.sp, color = Color.DarkGray)
@@ -153,10 +162,10 @@ fun ReservationRow(
 
         Text("Dates: ${formatDayRange(reservation.startDay, reservation.endDay)}", fontSize = 14.sp, color = Color.Black)
 
-        if (isActive) {
+        if (isActive || isAdminView) {
             Spacer(modifier = Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!isOwnerView) {
+                if (!isOwnerView && !isAdminView) {
                     Button(
                         onClick = onCancelClick,
                         colors = ButtonDefaults.buttonColors(containerColor = CampRed),
@@ -175,7 +184,8 @@ fun ReservationRow(
                     Text("Open Chat")
                 }
             }
-        } else {
+        }
+        if (!isActive) {
             val statusText = when (reservation.status) {
                 ReservationStatus.CANCELLED_BY_ENTRANT -> "Cancelled by entrant"
                 ReservationStatus.REJECTED_BY_OWNER -> "Rejected by owner"

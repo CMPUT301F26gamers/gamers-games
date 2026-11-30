@@ -304,6 +304,22 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 }
             }
         }
+        composable("allReservations") {
+            val profile = AppUser.profile
+            if (profile != null && profile.hasRole(Roles.ADMIN)) {
+                MyReservationsScreen(
+                    profile = profile,
+                    reservationRepo = reservationRepo,
+                    campsiteRepo = campsiteRepo,
+                    profilesRepository = profilesRepository,
+                    isAdminView = true,
+                    onOpenChat = { reservation ->
+                        navController.navigate("chat/${reservation.id}")
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
         // Entrant view
         composable("myReservations") {
             val profile = AppUser.profile

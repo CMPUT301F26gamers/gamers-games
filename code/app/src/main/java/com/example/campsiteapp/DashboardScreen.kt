@@ -81,6 +81,7 @@ fun DashboardScreen(
 
         // Admin features
         if (profile?.hasRole(Roles.ADMIN) == true) {
+            DashboardButton("View All Reservations", navController, "allReservations")
             DashboardButton("Profiles", navController, "browseProfiles")
             DashboardButton("Images", navController, "browseImages")
 //            DashboardButton("Images",  navController, "")
