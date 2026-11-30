@@ -147,6 +147,7 @@ class OwnerCampsiteDetailsScreenTest {
 
         composeTestRule
             .onNodeWithTag("campsiteQrCodeImage")
+            .performScrollTo()
             .assertExists()
             .assertIsDisplayed()
     }
@@ -158,5 +159,15 @@ class OwnerCampsiteDetailsScreenTest {
             .performScrollTo()
             .performClick()
         composeTestRule.runOnIdle { org.junit.Assert.assertTrue(viewedBookedDates) }
+    }
+
+    @Test
+    fun test_upload_photo_button() {
+        composeTestRule
+            .onNodeWithTag("uploadPhotoButton")
+            .performScrollTo()
+            .assertExists()
+        composeTestRule.onNodeWithText("Upload Photo").assertExists()
+        composeTestRule.onNodeWithText("No photo yet").assertExists()
     }
 }

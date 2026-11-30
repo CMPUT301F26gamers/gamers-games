@@ -428,7 +428,7 @@ fun ProfileScreen(
 
 // This photo implementation was provided via Codex (2026-11-05):
 // "Provide implementation for profile viewing and saving a profile picture using BitMap, LocalContext, and the Gallery"
-private fun decodeProfilePreview(contentResolver: ContentResolver, uri: Uri): Bitmap? {
+internal fun decodeProfilePreview(contentResolver: ContentResolver, uri: Uri): Bitmap? {
     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
     if (options.outWidth <= 0 || options.outHeight <= 0) return null

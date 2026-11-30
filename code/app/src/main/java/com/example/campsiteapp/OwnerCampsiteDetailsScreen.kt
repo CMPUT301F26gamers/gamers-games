@@ -7,6 +7,16 @@ package com.example.campsiteapp
  * Also provides access to the campsite's QR code and booked dates.
  */
 
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.google.firebase.firestore.Blob
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,8 +68,28 @@ fun OwnerCampsiteDetailsScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
     onUpdateDetails: (Campsite, Campsite) -> Unit,
-    onViewBookedDates: () -> Unit = {}
+    onViewBookedDates: () -> Unit = {},
+    onSavePromoImage: (Blob, (Boolean) -> Unit) -> Unit = { _, _ -> }
 ) {
+    val contentResolver = LocalContext.current.contentResolver
+    val scope = rememberCoroutineScope()
+    var promoImage by remember(campsite) { mutableStateOf(campsite.promoImage) }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val image = withContext(Dispatchers.IO) {
+                    decodeProfilePreview(contentResolver, uri)?.let { bitmap ->
+                        val output = ByteArrayOutputStream()
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, 85, output)
+                        Blob.fromBytes(output.toByteArray())
+                    }
+                }
+                if (image != null) {
+                    onSavePromoImage(image) { ok -> if (ok) promoImage = image }
+                }
+            }
+        }
+    }
     var newCampsiteName by remember { mutableStateOf("") }
     var newCampsiteLocation by remember { mutableStateOf("") }
     var newOccupancy by remember { mutableStateOf("") }
@@ -98,6 +128,27 @@ fun OwnerCampsiteDetailsScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+
+        CampsitePhoto(
+            picture = promoImage,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .padding(horizontal = 16.dp)
+        )
+
+        Button(
+            onClick = { photoPicker.launch("image/*") },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = CampGreenLight,
+                contentColor = Color.Black
+            ),
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .testTag("uploadPhotoButton")
+        ) {
+            Text(if (promoImage == null) "Upload Photo" else "Change Photo")
+        }
 
         Box(
             modifier = Modifier

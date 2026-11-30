@@ -84,6 +84,16 @@ fun CampsiteDetailsScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        if (campsite.promoImage != null) {
+            CampsitePhoto(
+                picture = campsite.promoImage,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+            )
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
