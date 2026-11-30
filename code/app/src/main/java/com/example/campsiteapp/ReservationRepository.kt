@@ -67,9 +67,13 @@ class ReservationRepository(
     /**
      * Cancels a reservation by changing its status
      */
-    fun cancelReservation(reservation: Reservation, onDone: (Boolean) -> Unit = {}) {
+    fun cancelReservation(reservation: Reservation, rejectedByOwner: Boolean = false, onDone: (Boolean) -> Unit = {}) {
         ref.document(reservation.id)
-            .update("status", ReservationStatus.CANCELLED_BY_ENTRANT,
+            .update("status", if (rejectedByOwner) {
+                ReservationStatus.REJECTED_BY_OWNER
+            } else {
+                ReservationStatus.CANCELLED_BY_ENTRANT
+            },
                 "cancelledAt", System.currentTimeMillis()
             )
             .addOnSuccessListener { onDone(true) }

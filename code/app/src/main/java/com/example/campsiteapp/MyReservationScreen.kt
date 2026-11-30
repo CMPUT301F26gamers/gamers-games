@@ -41,6 +41,7 @@ fun MyReservationsScreen(
         else listOf("Active", "Past", "Cancelled")
 
     var reservationToCancel by remember { mutableStateOf<Reservation?>(null) }
+    var reservationToReject by remember { mutableStateOf<Reservation?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().background(CampBackground)) {
         ScreenHeader(
@@ -105,11 +106,34 @@ fun MyReservationsScreen(
                         isOwnerView = isOwnerView,
                         isAdminView = isAdminView,
                         onCancelClick = { reservationToCancel = res },
-                        onOpenChat = { onOpenChat(res) }
+                        onOpenChat = { onOpenChat(res) },
+                        onRejectClick = { reservationToReject = res }
                     )
                 }
             }
         }
+    }
+
+    reservationToReject?.let { res ->
+        AlertDialog(
+            onDismissRequest = { reservationToReject = null },
+            title = { Text("Reject Reservation") },
+            text = { Text("Are you sure you want to reject? This action cannot be undone and the dates will be freed up for others.") },
+            confirmButton = {
+                TextButton(
+                    modifier = Modifier.testTag("confirmRejection"),
+                    onClick = {
+                        reservationRepo.cancelReservation(res, rejectedByOwner = true)
+                        reservationToReject = null
+                    }
+                ) { Text("Yes, Reject", color = CampRed) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    reservationToReject = null
+                }) { Text("Keep Reservation") }
+            }
+        )
     }
 
     reservationToCancel?.let { res ->
@@ -145,6 +169,7 @@ fun ReservationRow(
     isAdminView: Boolean = false,
     onCancelClick: () -> Unit,
     onOpenChat: () -> Unit,
+    onRejectClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -183,6 +208,16 @@ fun ReservationRow(
                         .testTag("openChatButton_${reservation.id}")
                 ) {
                     Text("Open Chat")
+                }
+                if (isActive && isOwnerView && !isAdminView) {
+                    Button(
+                        onClick = onRejectClick,
+                        colors = ButtonDefaults.buttonColors(containerColor = CampRed),
+                        modifier = Modifier.weight(1f)
+                            .testTag("rejectButton_${reservation.id}")
+                    ) {
+                        Text("Reject Reservation")
+                    }
                 }
             }
         }
