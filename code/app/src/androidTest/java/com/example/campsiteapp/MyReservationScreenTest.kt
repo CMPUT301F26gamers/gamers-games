@@ -57,6 +57,7 @@ class MyReservationsScreenTest {
                 campsiteRepo = campsiteRepo,
                 profilesRepository = profilesRepo,
                 isOwnerView = false,
+                onOpenChat = {},
                 onBack = {}
             )
         }
