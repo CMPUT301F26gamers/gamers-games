@@ -2,6 +2,8 @@ package com.example.campsiteapp
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,7 +25,8 @@ fun DashboardScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color.Black)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Green header
@@ -75,7 +78,7 @@ fun DashboardScreen(
             DashboardButton("Lottery Invites", navController, "pendingInvites")
 //             }
             DashboardButton("Register Campsite", navController, "registerCampsite")
-            DashboardButton("Lottery Waitlist", navController, "ownerWaitlist")
+            DashboardButton("Lottery Waitlist", navController, "selectLotteryForWaitlist")
             DashboardButton("View Reservations", navController, "ownerReservations")
         }
 
@@ -86,8 +89,6 @@ fun DashboardScreen(
 //            DashboardButton("Images",  navController, "")
             DashboardButton("Notification Logs", navController, "adminNotifications")
         }
-
-        Spacer(modifier = Modifier.weight(1f))
 
         // Green footer
         Spacer(
