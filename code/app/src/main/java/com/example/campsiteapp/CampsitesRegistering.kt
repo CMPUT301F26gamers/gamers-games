@@ -51,32 +51,8 @@ fun RegisterCampsiteScreen(
             .fillMaxSize()
             .background(CampBackground)
     ) {
-        // Top Bar
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CampGreen)
-                .height(56.dp)
-        ) {
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .testTag("backButton")
-            ) {
-                Text(text = "←", color = Color.White, fontSize = 22.sp)
-            }
+        ScreenHeader(title = "Register Campsites", onBack = { onBack() })
 
-            Text(
-                text = "Register Campsite",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .testTag("screenTitle")
-            )
-        }
 
         // Form Fields
         Column(
@@ -90,7 +66,7 @@ fun RegisterCampsiteScreen(
                 onValueChange = { name = it },
                 label = { Text("Campsite Name") },
                 colors = outlinedFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("nameInput")
+                modifier = Modifier.fillMaxWidth().testTag("nameInput").background(Color.White)
             )
             if (nameError.isNotEmpty()) {
                 Text(
@@ -108,7 +84,7 @@ fun RegisterCampsiteScreen(
                 onValueChange = { location = it },
                 label = { Text("Location") },
                 colors = outlinedFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("locationInput")
+                modifier = Modifier.fillMaxWidth().testTag("locationInput").background(Color.White)
             )
             if (locationError.isNotEmpty()) {
                 Text(
@@ -128,7 +104,7 @@ fun RegisterCampsiteScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 colors = outlinedFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("maxGuestsInput")
+                modifier = Modifier.fillMaxWidth().testTag("maxGuestsInput").background(Color.White)
             )
             if (maxGuestsError.isNotEmpty()) {
                 Text(
@@ -148,7 +124,7 @@ fun RegisterCampsiteScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 colors = outlinedFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("priceInput")
+                modifier = Modifier.fillMaxWidth().testTag("priceInput").background(Color.White)
             )
             if (priceError.isNotEmpty()) {
                 Text(priceError, color = CampError, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
@@ -162,7 +138,7 @@ fun RegisterCampsiteScreen(
                 label = { Text("Description (amenities)") },
                 minLines = 3,
                 colors = outlinedFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("descriptionInput")
+                modifier = Modifier.fillMaxWidth().testTag("descriptionInput").background(Color.White)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -173,7 +149,7 @@ fun RegisterCampsiteScreen(
                 label = { Text("Tags (separate with commas)") },
                 singleLine = true,
                 colors = outlinedFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("tagsInput")
+                modifier = Modifier.fillMaxWidth().testTag("tagsInput").background(Color.White)
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -204,15 +180,15 @@ fun RegisterCampsiteScreen(
 
 @Composable
 fun outlinedFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = Color.White,
-    unfocusedTextColor = Color.White,
+    focusedTextColor = Color.Black,
+    unfocusedTextColor = Color.Black,
     focusedContainerColor = Color.Transparent,
     unfocusedContainerColor = Color.Transparent,
     focusedBorderColor = CampGreen,
     unfocusedBorderColor = Color.Gray,
     focusedLabelColor = CampGreen,
     unfocusedLabelColor = CampLabelGrey,
-    cursorColor = CampGreen
+    cursorColor = CampGreen,
 )
 
 @Preview(showBackground = true, name = "Register Campsite Preview")

@@ -36,31 +36,8 @@ fun OwnerCampsitesScreen(
             .fillMaxSize()
             .background(CampBackground)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CampGreen)
-                .height(56.dp)
-        ) {
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .testTag("backButton")
-            ) {
-                Text(text = "←", color = Color.White, fontSize = 22.sp)
-            }
+        ScreenHeader(title = "My Campsites", onBack = { onBack() })
 
-            Text(
-                text = "My Campsites",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .testTag("screenTitle")
-            )
-        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
