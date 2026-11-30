@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.util.Date
 
 class MyReservationsScreenTest {
 
@@ -49,8 +50,8 @@ class MyReservationsScreenTest {
             id = "res-123",
             campsiteId = "camp-1",
             userId = "entrant-1",
-            startDay = 100,
-            endDay = 105,
+            startDay = Date().toDay(),
+            endDay = Date().toDay() + 5,
             status = ReservationStatus.ACTIVE
         )
         reservationRepo.reservations.add(res)
@@ -83,7 +84,8 @@ class MyReservationsScreenTest {
         every { notifications.addNotification(capture(saved)) } returns Unit
         reservationRepo = mockk(relaxed = true)
         every { reservationRepo.reservations } returns mutableStateListOf(
-            Reservation(id = "res-123", campsiteId = "camp-1", userId = testEntrant.uid)
+            Reservation(id = "res-123", campsiteId = "camp-1", userId = testEntrant.uid,
+                startDay = Date().toDay(), endDay = Date().toDay() + 5)
         )
         every {
             reservationRepo.cancelReservation(any(), true, any())
