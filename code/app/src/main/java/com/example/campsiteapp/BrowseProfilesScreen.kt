@@ -72,7 +72,7 @@ fun BrowseProfilesScreen(
                 .testTag("searchField")
         )
 
-        LazyColumn {
+        LazyColumn(modifier = Modifier.testTag("profilesList")) {
             items(
                 profiles.filter {
                     it.name.contains(search, ignoreCase = true)

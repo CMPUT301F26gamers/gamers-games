@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -55,10 +57,14 @@ class BrowseProfilesScreenTest {
 
     @Test
     fun testProfilesDisplayed() {
-        composeTestRule.onNodeWithText("Alex P.").assertExists()
-        composeTestRule.onNodeWithText("Jane D.").assertExists()
-        composeTestRule.onNodeWithText("Sam K.").assertExists()
-        composeTestRule.onNodeWithText("Mark T.").assertExists()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Alex P."))
+        composeTestRule.onNodeWithText("Alex P.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Jane D."))
+        composeTestRule.onNodeWithText("Jane D.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Sam K."))
+        composeTestRule.onNodeWithText("Sam K.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Mark T."))
+        composeTestRule.onNodeWithText("Mark T.").assertIsDisplayed()
     }
 
     // This photo implementation was provided via Codex (2026-11-05):
@@ -85,7 +91,8 @@ class BrowseProfilesScreenTest {
 
     @Test
     fun tappingProfileShowsSelectedDetailsAndCloseDismissesThem() {
-        composeTestRule.onNodeWithText("Jane D.").performClick()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Jane D."))
+        composeTestRule.onNodeWithText("Jane D.", useUnmergedTree = true).performClick()
 
         composeTestRule.onNodeWithText("Email: JaneEmail").assertIsDisplayed()
         composeTestRule.onNodeWithText("Email: AlexEmail").assertDoesNotExist()
