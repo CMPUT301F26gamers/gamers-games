@@ -22,10 +22,17 @@ class ReservationRepository(
     init {
         ref.addSnapshotListener { snap, err ->
             if (err != null) return@addSnapshotListener
+            val today = Date().toDay()
+            val loaded = snap?.documents?.mapNotNull { document ->
+                val reservation = document.toObject(Reservation::class.java)
+                    ?: return@mapNotNull null
+                if (reservation.status == ReservationStatus.ACTIVE && reservation.endDay < today) {
+                    document.reference.update("status", ReservationStatus.PAST)
+                }
+                reservation
+            }.orEmpty()
             reservations.clear()
-            snap?.documents
-                ?.mapNotNull { it.toObject(Reservation::class.java) }
-                ?.let { reservations.addAll(it) }
+            reservations.addAll(loaded)
         }
     }
 
