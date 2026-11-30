@@ -176,6 +176,7 @@ fun ProfileRow(
             .padding(8.dp)
             .background(Color.LightGray, RoundedCornerShape(8.dp))
             .clickable { onViewProfile(profile) }
+            .testTag("profileRow_${profile.uid}")
             .padding(12.dp),
         // This photo implementation was provided via Codex (2026-11-05):
         // "Provide implementation for profile viewing and saving a profile picture using BitMap, LocalContext, and the Gallery"

@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.navigation.compose.rememberNavController
@@ -92,7 +94,8 @@ class BrowseProfilesScreenTest {
     @Test
     fun tappingProfileShowsSelectedDetailsAndCloseDismissesThem() {
         composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Jane D."))
-        composeTestRule.onNodeWithText("Jane D.", useUnmergedTree = true).performClick()
+        composeTestRule.onNodeWithTag("profileRow_2")
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
 
         composeTestRule.onNodeWithText("Email: JaneEmail").assertIsDisplayed()
         composeTestRule.onNodeWithText("Email: AlexEmail").assertDoesNotExist()
