@@ -33,6 +33,7 @@ class BrowseProfilesScreenTest {
         Profile(uid = "4", name = "Mark T.", email = "MarkEmail")
     )
     private var deletedProfile: Profile? = null
+    private var madeAdmin: Profile? = null
 
     @Before
     fun setUp() {
@@ -43,6 +44,10 @@ class BrowseProfilesScreenTest {
                 onDeleteProfile = { profile ->
                     deletedProfile = profile
                     testingProfiles.remove(profile)
+                },
+                onMakeAdmin = { profile, done ->
+                    madeAdmin = profile
+                    done(true)
                 }
             )
         }
@@ -95,6 +100,17 @@ class BrowseProfilesScreenTest {
         composeTestRule.onNodeWithText("Jane D.").assertDoesNotExist()
         composeTestRule.onNodeWithText("Sam K.").assertDoesNotExist()
         composeTestRule.onNodeWithText("Mark T.").assertDoesNotExist()
+    }
+
+    @Test
+    fun testMakeAdmin() {
+        composeTestRule.onNodeWithTag("makeAdmin_2").performClick()
+        composeTestRule.runOnIdle { assertNull(madeAdmin) }
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_1").performClick()
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_2").performClick()
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_3").performClick()
+        composeTestRule.runOnIdle { assertEquals("2", madeAdmin?.uid) }
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_3").assertDoesNotExist()
     }
 
     @Test
