@@ -382,7 +382,8 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     onCampsiteUpdated = { updatedCampsite ->
                         campsiteRepo.updateCampsite(campsite, updatedCampsite)
                     },
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    navController = navController
                 )
             }
         }
@@ -405,6 +406,22 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 navController = navController,
                 notifications = notifications
             )
+        }
+
+        composable("ratingsScreen/{campsiteID}") { backStackEntry ->
+            val campsiteID = backStackEntry.arguments?.getString("campsiteID")
+            var campsite = campsiteRepo.get(campsiteID)
+            val profile = AppUser.profile
+            if (profile != null && campsite != null) {
+                RatingsScreen(
+                    campsite = campsite,
+                    profile = profile,
+                    onBack = { navController.popBackStack() },
+                    onCampsiteUpdated = { updatedCampsite ->
+                        campsiteRepo.updateCampsite(campsite, updatedCampsite)
+                    }
+                )
+            }
         }
     }
 }

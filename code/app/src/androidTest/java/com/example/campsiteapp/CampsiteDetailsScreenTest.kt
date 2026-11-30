@@ -40,7 +40,8 @@ class CampsiteDetailsScreenTest {
                 joinStateOf = { state },
                 onJoin = { _, _ -> onJoin() },
                 onLeave = { _, _ -> onLeave() },
-                onBack = {}
+                onBack = {},
+                navController = null
             )
         }
     }
