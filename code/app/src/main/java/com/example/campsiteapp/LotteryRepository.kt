@@ -83,7 +83,6 @@ class LotteryRepository (
         return lottery.waitlist.map { userId ->
             WaitlistEntry(
                 name = names[userId] ?: userId,
-                joinDate = "-",
                 status = lottery.entrantStatus(userId)
             )
         }

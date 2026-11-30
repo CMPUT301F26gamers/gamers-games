@@ -16,13 +16,8 @@ import androidx.compose.ui.unit.sp
 import com.example.campsiteapp.ui.theme.CampBackground
 import com.example.campsiteapp.ui.theme.CampGreen
 
-/**
- * Make this for the test
- */
-
 data class WaitlistEntry(
     val name: String,
-    val joinDate: String, // e.g., "2026-11-04"
     val status: String = "Pending" // Can be "Pending", "Won", or "Not selected"
 )
 
@@ -30,7 +25,6 @@ data class WaitlistEntry(
  * Owner screen displaying a list of entrants who have joined the waitlist for a campsite lottery (US 02.09.01).
  *
  * @param entrants The list of entrants on the waitlist.
- * @param totalEntrants The total number of entrants.
  * @param capacity The max capacity of the waitlist (US 02.04.07).
  * @param isDrawComplete Whether the lottery has been drawn (US 02.05.01).
  * @param onBack Callback triggered when the back button is pressed.
@@ -126,8 +120,6 @@ fun OwnerLotteryListScreen(
                                         )
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(text = "Joined: ${entrant.joinDate}", fontSize = 14.sp, color = Color.Gray)
                             }
                         }
                     }
