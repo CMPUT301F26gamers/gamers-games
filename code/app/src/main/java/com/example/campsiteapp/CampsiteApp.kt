@@ -280,7 +280,9 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
             if (campsite != null) {
                 BookedDatesScreen(
                     campsite = campsite,
-                    reservations = reservationRepo.reservations.filter { it.campsiteId == campsite.id },
+                    reservations = reservationRepo.reservations.filter {
+                        it.campsiteId == campsite.id && it.status == ReservationStatus.ACTIVE
+                    },
                     names = profilesRepository.profiles.associate { it.uid to it.name },
                     onBack = { navController.popBackStack() }
                 )
@@ -356,6 +358,7 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     reservationRepo = reservationRepo,
                     campsiteRepo = campsiteRepo,
                     profilesRepository = profilesRepository,
+                    notificationRepo = notificationRepo,
                     isOwnerView = true,
                     onOpenChat = { reservation ->
                         navController.navigate("chat/${reservation.id}")                    },
