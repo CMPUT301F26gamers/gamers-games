@@ -43,6 +43,14 @@ import com.example.campsiteapp.ui.theme.CampBackground
 import com.example.campsiteapp.ui.theme.CampGreen
 import com.example.campsiteapp.ui.theme.CampsiteAppTheme
 import java.util.Date
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.rememberDatePickerState
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun CampsiteScreen(
@@ -56,16 +64,31 @@ fun CampsiteScreen(
 ) {
     var newCampsiteName by remember { mutableStateOf("") }
     var newCampsiteId by remember { mutableStateOf("") }
-    var showAddCampsiteFields by remember { mutableStateOf(false) }
+//    var showAddCampsiteFields by remember { mutableStateOf(false) }
     var showRemoveCampsiteFields by remember { mutableStateOf(false) }
     var searchBarText by remember { mutableStateOf("") }
     var showFilters by remember { mutableStateOf(false) }
     var filterGuests by remember { mutableStateOf("") }
     var filterLocation by remember { mutableStateOf("") }
+    var selectedDate by remember { mutableStateOf(Date(0L)) }
+    var showDatePicker by remember { mutableStateOf(false) }
+    val syncFilters = {
+        repository.searchQuery = searchBarText
+        repository.selectedLocation = filterLocation
+        repository.minGuests = filterGuests.toIntOrNull()?.coerceAtLeast(0) ?: 0
+        repository.selectedDate = selectedDate
+    }
+
+    syncFilters()
     val campsites = repository.campsites
-    repository.searchQuery = searchBarText
-    repository.selectedLocation = filterLocation
-    repository.minGuests = filterGuests.toIntOrNull()?.coerceAtLeast(0) ?: 0
+//    repository.searchQuery = searchBarText
+//    repository.selectedLocation = filterLocation
+//    repository.minGuests = filterGuests.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    val dateFormatter = remember {
+        SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+    }
 
     Column(
         modifier = modifier
@@ -174,6 +197,69 @@ fun CampsiteScreen(
                         .padding(horizontal = 8.dp)
                 )
             }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = { showDatePicker = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("dateFilterButton")
+                ) {
+                    val label = if (selectedDate == Date(0L)) {
+                        "Select Date"
+                    } else {
+                        "Date: ${dateFormatter.format(selectedDate)}"
+                    }
+                    Text(text = label)
+                }
+
+                if (selectedDate != Date(0L)) {
+                    TextButton(
+                        onClick = {
+                            selectedDate = Date(0L)
+                            syncFilters()
+                        },
+                        modifier = Modifier.testTag("clearDateFilterButton")
+                    ) {
+                        Text("Clear")
+                    }
+                }
+            }
+        }
+
+        if (showDatePicker) {
+            val datePickerState = rememberDatePickerState(
+                initialSelectedDateMillis = if (selectedDate != Date(0L)) selectedDate.time else null
+            )
+            DatePickerDialog(
+                onDismissRequest = { showDatePicker = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            datePickerState.selectedDateMillis?.let { pickedMillis ->
+                                selectedDate = Date(pickedMillis)
+                                syncFilters()
+                            }
+                            showDatePicker = false
+                        }
+                    ) {
+                        Text("OK")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDatePicker = false }) {
+                        Text("Cancel")
+                    }
+                }
+            ) {
+                DatePicker(state = datePickerState)
+            }
         }
 
         if (isAdmin) {
@@ -181,26 +267,26 @@ fun CampsiteScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                FloatingActionButton(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .testTag("addFieldButton"),
-                    onClick = {
-                        showAddCampsiteFields = !showAddCampsiteFields
-                        showRemoveCampsiteFields = false
-                    },
-                    containerColor = CampGreen,
-                    contentColor = Color.White
-                ) {
-                    Text("+")
-                }
+//                FloatingActionButton(
+//                    modifier = Modifier
+//                        .padding(16.dp)
+//                        .testTag("addFieldButton"),
+//                    onClick = {
+//                        showAddCampsiteFields = !showAddCampsiteFields
+//                        showRemoveCampsiteFields = false
+//                    },
+//                    containerColor = CampGreen,
+//                    contentColor = Color.White
+//                ) {
+//                    Text("+")
+//                }
                 FloatingActionButton(
                     modifier = Modifier
                         .padding(16.dp)
                         .testTag("removeFieldButton"),
                     onClick = {
                         showRemoveCampsiteFields = !showRemoveCampsiteFields
-                        showAddCampsiteFields = false
+//                        showAddCampsiteFields = false
                         if (showRemoveCampsiteFields) {
                             newCampsiteName = ""
                             newCampsiteId = ""
@@ -213,61 +299,67 @@ fun CampsiteScreen(
                 }
             }
         }
-        if (showAddCampsiteFields) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                TextField(
-                    value = newCampsiteName,
-                    onValueChange = { newCampsiteName = it },
-                    label = { Text("Campsite") },
-                    colors = fieldColors(),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("nameInput")
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                TextField(
-                    value = newCampsiteId,
-                    onValueChange = { newCampsiteId = it },
-                    label = { Text("ID") },
-                    colors = fieldColors(),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("idInput")
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Button(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp)
-                        .testTag("addCampsiteButton"),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CampGreen,
-                        contentColor = Color.White
-                    ),
-                    onClick = {
-                        if (newCampsiteName.isNotBlank() && newCampsiteId.isNotBlank()) {
-                            onAddCampsite(
-                                Campsite(
-                                    id = newCampsiteId,
-                                    name = newCampsiteName
-                                )
-                            )
-
-                            newCampsiteName = ""
-                            newCampsiteId = ""
-                            showAddCampsiteFields = false
-                        }
-                    }
-                ) {
-                    Text("ADD CAMPSITE")
-                }
-            }
+//        if (showAddCampsiteFields) {
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(16.dp)
+//            ) {
+//                TextField(
+//                    value = newCampsiteName,
+//                    onValueChange = { newCampsiteName = it },
+//                    label = { Text("Campsite") },
+//                    colors = fieldColors(),
+//                    modifier = Modifier
+//                        .weight(1f)
+//                        .testTag("nameInput")
+//                )
+//
+//                Spacer(modifier = Modifier.width(8.dp))
+//
+//                TextField(
+//                    value = newCampsiteId,
+//                    onValueChange = { newCampsiteId = it },
+//                    label = { Text("ID") },
+//                    colors = fieldColors(),
+//                    modifier = Modifier
+//                        .weight(1f)
+//                        .testTag("idInput")
+//                )
+//                Spacer(modifier = Modifier.width(8.dp))
+//
+//                Button(
+//                    modifier = Modifier
+//                        .padding(vertical = 12.dp)
+//                        .testTag("addCampsiteButton"),
+//                    colors = ButtonDefaults.buttonColors(
+//                        containerColor = CampGreen,
+//                        contentColor = Color.White
+//                    ),
+//                    onClick = {
+//                        if (newCampsiteName.isNotBlank() && newCampsiteId.isNotBlank()) {
+//                            onAddCampsite(
+//                                Campsite(
+//                                    id = newCampsiteId,
+//                                    name = newCampsiteName
+//                                )
+//                            )
+//
+//                            newCampsiteName = ""
+//                            newCampsiteId = ""
+//                            showAddCampsiteFields = false
+//                        }
+//                    }
+//                ) {
+//                    Text("ADD CAMPSITE")
+//                }
+//            }
+//        }
+        if (showRemoveCampsiteFields) {
+            Text(
+                text = "Tap any Campsite to remove it (warning, this cannot be undone)",
+                color = Color.Red
+            )
         }
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             itemsIndexed(campsites) { index, campsite ->
