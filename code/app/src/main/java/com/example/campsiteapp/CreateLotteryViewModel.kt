@@ -42,17 +42,55 @@ class CreateLotteryViewModel(
 
     // getters
 
+    // "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+    /**
+     * Gets the campsite IDs currently selected in the form.
+     */
     fun getSelectedCampsiteIds(): List<String> = _selectedCampsiteIds
+    /**
+     * Gets the number of winners as entered in the form.
+     */
     fun getWinnersText(): String = _winnersText
+    /**
+     * Gets the waitlist capacity text; an empty value represents no limit.
+     */
     fun getCapacityText(): String = _capacityText
+    /**
+     * Gets the selected registration start, or null if unset.
+     */
     fun getRegistrationStart(): Date? = _registrationStart
+    /**
+     * Gets the selected registration end, or null if unset.
+     */
     fun getRegistrationEnd(): Date? = _registrationEnd
+    /**
+     * Gets the selected booking start, or null if unset.
+     */
     fun getBookingStart(): Date? = _bookingStart
+    /**
+     * Gets the selected booking end, or null if unset.
+     */
     fun getBookingEnd(): Date? = _bookingEnd
+    /**
+     * Gets the selected stay start, or null if unset.
+     */
     fun getStayStart(): Date? = _stayStart
+    /**
+     * Gets the selected stay end, or null if unset.
+     */
     fun getStayEnd(): Date? = _stayEnd
+    /**
+     * Gets the current validation or save error, or null if there is none.
+     */
     fun getError(): String? = _error
+    /**
+     * Reports whether a save request is in progress.
+     */
     fun isSaving(): Boolean = _isSaving
+    /**
+     * Reports whether the lottery was created and the success event is awaiting handling.
+     */
     fun isCreated(): Boolean = _created
 
     /**

@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Main menu showing navigation options for the current user's roles.
+ * Entrants, owners, and admins receive the buttons for their available features.
+ */
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

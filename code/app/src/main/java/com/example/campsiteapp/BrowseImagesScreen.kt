@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Screen where an admin browses uploaded profile images.
+ * Supports searching by owner name, viewing an image, and confirming its removal.
+ */
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Welcome screen using the device identifier to load or create the user's profile.
+ * The Start button begins profile loading and navigates to the dashboard.
+ */
+
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.foundation.background

@@ -49,6 +49,12 @@ const val DAY_MS = 86_400_000L
 
 /** The date picker returns UTC midnight, so this is exact */
 fun pickerMillisToDay(ms: Long): Int = Math.floorDiv(ms, DAY_MS).toInt()
+/**
+ * Converts a day number to UTC midnight milliseconds for the date picker.
+ *
+ * @param day The day number
+ * @return UTC midnight in milliseconds
+ */
 fun dayToPickerMillis(day: Int): Long = day * DAY_MS
 
 /** The local calendar day of a Date, as a day number */
@@ -84,8 +90,19 @@ fun formatDayRange(startDay: Int, endDay: Int): String {
     return if (startDay == endDay) start else "$start – $end"
 }
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/**
+ * Formats an amount with a dollar sign and two decimal places using the current locale.
+ *
+ * @param amount The amount to display
+ * @return The formatted price
+ */
 fun formatPrice(amount: Double): String =
     "\$" + String.format(Locale.getDefault(), "%.2f", amount)
 
+/**
+ * Formats the campsite's positive daily price with /day, or returns Free otherwise.
+ */
 fun Campsite.pricePerDayLabel(): String =
     if (pricePerDay > 0.0) "${formatPrice(pricePerDay)}/day" else "Free"

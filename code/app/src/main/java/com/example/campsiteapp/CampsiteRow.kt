@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Reusable row showing a campsite's summary information and price.
+ * Used by the campsite list to display each search result.
+ */
+
 import android.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

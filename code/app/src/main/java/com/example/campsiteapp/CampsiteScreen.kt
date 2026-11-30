@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Screen for searching campsites and filtering by location, date, and guest count.
+ * Displays matching campsites, opens their details, and supports campsite removal for admins.
+ */
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -326,6 +333,10 @@ fun CampsiteScreenPreview() {
     }
 }
 
+/**
+ * In-memory campsite repository used by the screen preview.
+ * Stores campsites locally without Firestore access; its list does not apply search filters.
+ */
 class CampsiteRepositoryStud : CampsiteRepo {
     private val _campsites = mutableStateListOf<Campsite>()
 
@@ -337,14 +348,30 @@ class CampsiteRepositoryStud : CampsiteRepo {
     override val campsites: List<Campsite>
         get() = _campsites
 
+    /**
+     * Adds a campsite to the local preview list.
+     *
+     * @param campsite The campsite to add
+     */
     override fun addCampsite(campsite: Campsite) {
         _campsites.add(campsite)
     }
 
+    /**
+     * Removes a campsite from the local preview list.
+     *
+     * @param campsite The campsite to remove
+     */
     override fun removeCampsite(campsite: Campsite) {
         _campsites.remove(campsite)
     }
 
+    /**
+     * Gets the preview campsites owned by a user.
+     *
+     * @param ownerId The owner's user ID
+     * @return The matching campsites
+     */
     override fun getCampsitesByOwner(ownerId: String): List<Campsite> {
         return _campsites.filter { it.ownerId == ownerId }
     }

@@ -1,11 +1,19 @@
 package com.example.campsiteapp
 
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/**
+ * Delivery methods recorded on a notification log.
+ */
 enum class NotificationMethod {
     IN_APP,
     EMAIL
 }
 
+/**
+ * Categories used to describe the purpose of a notification.
+ */
 enum class NotificationType {
     MESSAGE,
     DELETION,
