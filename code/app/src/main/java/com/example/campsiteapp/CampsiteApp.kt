@@ -214,20 +214,33 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 )
             }
         }
-        composable("ownerWaitlist") {
+        composable("selectLotteryForWaitlist") {
             val profile = AppUser.profile
             if (profile != null) {
-                val lottery = lotteryRepo.getLotteriesByOwner(profile.uid).lastOrNull()
-                val names = profilesRepository.profiles.associate { it.uid to it.name }
-                OwnerLotteryListScreen(
-                    entrants = if (lottery != null) lotteryRepo.waitlistEntries(
-                        lottery,
-                        names
-                    ) else listOf(),
-                    capacity = lottery?.waitlistCapacity,
-                    isDrawComplete = lottery?.drawn == true,
+                SelectLotteryScreen(
+                    profile = profile,
+                    lotteryRepo = lotteryRepo,
+                    campsiteRepo = campsiteRepo,
+                    onSelectLottery = { id -> navController.navigate("viewWaitlist/$id") },
                     onBack = { navController.popBackStack() }
                 )
+            }
+        }
+        composable("viewWaitlist/{lotteryId}") { backStackEntry ->
+            val profile = AppUser.profile
+            val lotteryId = backStackEntry.arguments?.getString("lotteryId")
+            if (profile != null && lotteryId != null) {
+                val lottery = lotteryRepo.findLottery(lotteryId)
+                val names = profilesRepository.profiles.associate { it.uid to it.name }
+
+                if (lottery != null) {
+                    OwnerLotteryListScreen(
+                        entrants = lotteryRepo.waitlistEntries(lottery, names),
+                        capacity = lottery.waitlistCapacity,
+                        isDrawComplete = lottery.drawn,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
             }
         }
         composable("scanner") {
