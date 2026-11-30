@@ -26,9 +26,13 @@ fun DashboardScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         // Green header
         Spacer(
             modifier = Modifier
@@ -91,6 +95,7 @@ fun DashboardScreen(
             DashboardButton("Notification Logs", navController, "adminNotifications")
         }
 
+        }
         // Green footer
         Spacer(
             modifier = Modifier
