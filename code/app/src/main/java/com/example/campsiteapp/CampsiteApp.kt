@@ -180,7 +180,7 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
             if (profile != null) {
                 CampsiteScreen(
                     repository = campsiteRepo,
-                    onAddCampsite = { campsiteRepo.addCampsite(it) },
+//                    onAddCampsite = { campsiteRepo.addCampsite(it) },
                     onRemoveCampsite = { campsiteRepo.removeCampsite(it) },
                     onBack = { navController.popBackStack() },
                     isAdmin = profile.hasRole(Roles.ADMIN),
@@ -212,17 +212,14 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
             val profile = AppUser.profile
             if (profile != null) {
                 RegisterCampsiteScreen(
-                    onRegister = { name, location, maxGuests, description, tags ->
+                    onRegister = { name, location, maxGuests, description, tags, price ->
                         campsiteRepo.addCampsite(
                             Campsite(
                                 id = UUID.randomUUID().toString(),
-                                name = name,
-                                location = location,
-                                numGuests = maxGuests,
-                                occupancy = maxGuests,
-                                ownerId = profile.uid,
-                                description = description,
-                                tags = tags
+                                name = name, location = location,
+                                numGuests = maxGuests, occupancy = maxGuests,
+                                ownerId = profile.uid, description = description,
+                                tags = tags, pricePerDay = price
                             )
                         )
                         navController.popBackStack()
@@ -283,7 +280,9 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
             if (campsite != null) {
                 BookedDatesScreen(
                     campsite = campsite,
-                    reservations = reservationRepo.reservations.filter { it.campsiteId == campsite.id },
+                    reservations = reservationRepo.reservations.filter {
+                        it.campsiteId == campsite.id && it.status == ReservationStatus.ACTIVE
+                    },
                     names = profilesRepository.profiles.associate { it.uid to it.name },
                     onBack = { navController.popBackStack() }
                 )
@@ -359,6 +358,7 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     reservationRepo = reservationRepo,
                     campsiteRepo = campsiteRepo,
                     profilesRepository = profilesRepository,
+                    notificationRepo = notificationRepo,
                     isOwnerView = true,
                     onOpenChat = { reservation ->
                         navController.navigate("chat/${reservation.id}")                    },
@@ -382,7 +382,8 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     onCampsiteUpdated = { updatedCampsite ->
                         campsiteRepo.updateCampsite(campsite, updatedCampsite)
                     },
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    navController = navController
                 )
             }
         }
@@ -405,6 +406,22 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 navController = navController,
                 notifications = notifications
             )
+        }
+
+        composable("ratingsScreen/{campsiteID}") { backStackEntry ->
+            val campsiteID = backStackEntry.arguments?.getString("campsiteID")
+            var campsite = campsiteRepo.get(campsiteID)
+            val profile = AppUser.profile
+            if (profile != null && campsite != null) {
+                RatingsScreen(
+                    campsite = campsite,
+                    profile = profile,
+                    onBack = { navController.popBackStack() },
+                    onCampsiteUpdated = { updatedCampsite ->
+                        campsiteRepo.updateCampsite(campsite, updatedCampsite)
+                    }
+                )
+            }
         }
     }
 }
