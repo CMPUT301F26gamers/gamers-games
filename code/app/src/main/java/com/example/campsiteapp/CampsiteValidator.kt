@@ -23,6 +23,7 @@ class CampsiteValidator {
     }
 
     fun isValidPrice(price: String): Boolean {
+        if (price.isBlank()) return true
         val n = price.trim().toDoubleOrNull() ?: return false
         return n.isFinite() && n >= 0.0
     }

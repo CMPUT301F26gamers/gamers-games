@@ -188,7 +188,8 @@ fun RegisterCampsiteScreen(
                     if (nameError.isEmpty() && locationError.isEmpty() && maxGuestsError.isEmpty() && priceError.isEmpty()) {
                         onRegister(
                             name.trim(), location.trim(), maxGuests.trim().toInt(),
-                            description.trim(), validator.parseTags(tags), price.trim().toDouble()
+                            description.trim(), validator.parseTags(tags),
+                            price.trim().toDoubleOrNull() ?: 0.0
                         )
                     }
                 },
