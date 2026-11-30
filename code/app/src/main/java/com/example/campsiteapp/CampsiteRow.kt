@@ -43,7 +43,7 @@ fun CampsiteRow(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .statusBarsPadding()
-                .height(110.dp)
+                .height(130.dp)
                 .padding(horizontal = 16.dp)
         ) {
             Column() {
@@ -64,6 +64,11 @@ fun CampsiteRow(
                 )
                 Text(
                     text = "Rating: " + campsite.averageRating + "/5",
+                    fontSize = 15.sp,
+                    modifier = Modifier
+                )
+                Text(
+                    text = "Price: " + campsite.pricePerDayLabel(),
                     fontSize = 15.sp,
                     modifier = Modifier
                 )

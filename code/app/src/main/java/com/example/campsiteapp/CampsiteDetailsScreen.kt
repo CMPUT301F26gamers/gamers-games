@@ -85,7 +85,7 @@ fun CampsiteDetailsScreen(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .statusBarsPadding()
-                .height(330.dp)
+                .height(380.dp)
                 .padding(horizontal = 16.dp)
         ) {
             Column(
@@ -110,6 +110,11 @@ fun CampsiteDetailsScreen(
                     text = "Maximum Occupancy: " + campsite.occupancy,
                     fontSize = 30.sp,
                     modifier = Modifier
+                )
+                Text(
+                    text = "Price: " + campsite.pricePerDayLabel(),
+                    fontSize = 30.sp,
+                    modifier = Modifier.testTag("priceText")
                 )
                 Text(
                     text = "Rating: " + currentCampsite.averageRating + "/5",
