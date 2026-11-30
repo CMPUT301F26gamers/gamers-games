@@ -68,3 +68,19 @@ Group Action Items:
   Confirm with TA security features. 
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------
+Date: 29/11/26 | 9:00PM
+
+Melody - Two more filters (price and date and other jazz), double-check Tu
+
+Sahib -  Add promotional images for campistes from owner, owner can view notifcation that they sent, double-check auto-draw lottery, double-check other US
+
+Jagdeep - Get Reject PR, Finiish Up Past Reservations (Sorting and other stuff), WOW FACTOR (make people admin), CRC Cards
+
+Mujtaba - Implement further notification
+
+Duy - Pricing PR
+
+Tu - Test out User Stories
+
+Group Action Items:
+  Update UI and UML, Clean up database,  Wiki needs to change
