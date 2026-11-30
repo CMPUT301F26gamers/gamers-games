@@ -56,7 +56,7 @@ fun RatingRow(
 //                }
                 Row() {
                     Text(
-                        text = "Rating: " + rating.rating,
+                        text = "Rating: " + rating.rating + "/5",
                         fontSize = 30.sp,
                         modifier = Modifier
                     )

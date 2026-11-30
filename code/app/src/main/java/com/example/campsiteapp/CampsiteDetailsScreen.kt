@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.campsiteapp.ui.theme.CampBackground
 import com.example.campsiteapp.ui.theme.CampFieldGrey
 import com.example.campsiteapp.ui.theme.CampGreen
@@ -51,6 +52,7 @@ fun CampsiteDetailsScreen(
     onJoin: (Lottery, (Boolean) -> Unit) -> Unit,
     onLeave: (Lottery, (Boolean) -> Unit) -> Unit,
     onCampsiteUpdated: (Campsite) -> Unit = {},
+    navController: NavController?,
     modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
@@ -126,17 +128,17 @@ fun CampsiteDetailsScreen(
                         modifier = Modifier.testTag("tagsText")
                     )
                 }
-                Button(
-                    onClick = { showRateFields = !showRateFields }, // TODO: make this switch to the ratings screen
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CampGreen,
-                        contentColor = Color.Black
-                    ),
-                    modifier = Modifier
-                        .testTag("ratingsButton")
-                ) {
-                    Text(text = "Ratings")
-                }
+//                Button(
+//                    onClick = { showRateFields = !showRateFields }, // TODO: make this switch to the ratings screen
+//                    colors = ButtonDefaults.buttonColors(
+//                        containerColor = CampGreen,
+//                        contentColor = Color.Black
+//                    ),
+//                    modifier = Modifier
+//                        .testTag("ratingsButton")
+//                ) {
+//                    Text(text = "Ratings")
+//                }
             }
         }
         if (showUserFields) {
@@ -158,6 +160,18 @@ fun CampsiteDetailsScreen(
 //                        text = "Enter Lottery"
 //                    )
 //                }
+                Button(
+                    onClick = { navController?.navigate("ratingsScreen/${campsite.id}") },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CampGreen,
+                        contentColor = Color.Black
+                    ),
+                    modifier = Modifier
+                        .padding(24.dp)
+                        .testTag("ratingsButton")
+                ) {
+                    Text(text = "Ratings")
+                }
                 Button(
                     onClick = { showRateFields = !showRateFields },
                     colors = ButtonDefaults.buttonColors(
@@ -376,7 +390,8 @@ fun CampsiteDetailsScreenPreview() {
             joinStateOf = { JoinState.CAN_JOIN },
             onJoin = { _, _ -> },
             onLeave = { _, _ -> },
-            onBack = { }
+            onBack = { },
+            navController = null
         )
     }
 }
