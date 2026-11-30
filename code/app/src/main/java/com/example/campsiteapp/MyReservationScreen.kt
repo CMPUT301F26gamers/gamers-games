@@ -150,6 +150,10 @@ fun ReservationRow(
 
         Text("Dates: ${formatDayRange(reservation.startDay, reservation.endDay)}", fontSize = 14.sp, color = Color.Black)
 
+        if (reservation.pricePerDay > 0.0) {
+            Text("Total: ${formatPrice(reservation.totalPrice())}", fontSize = 14.sp, color = Color.Black)
+        }
+
         if (isActive) {
             Spacer(modifier = Modifier.height(12.dp))
             if (!isOwnerView) {

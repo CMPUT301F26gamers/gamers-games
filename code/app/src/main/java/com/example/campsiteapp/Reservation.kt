@@ -19,8 +19,13 @@ class Reservation(
     val endDay: Int = 0,
     var status: ReservationStatus = ReservationStatus.ACTIVE,
     val agreedToRules: Boolean = false,
-    val guests: Int = 1
+    val guests: Int = 1,
+    val pricePerDay: Double = 0.0      // price at the time of booking
 )
+
+/** Number of days, both ends inclusive */
+fun Reservation.days(): Int = endDay - startDay + 1
+fun Reservation.totalPrice(): Double = pricePerDay * days()
 
 /** The short code shown to users, e.g. "A1B2C3D4" */
 fun Reservation.referenceNumber(): String = id.take(8).uppercase()

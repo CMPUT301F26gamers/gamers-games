@@ -43,6 +43,7 @@ class ReservationRepository(
     fun reserve(
         lottery: Lottery, campsiteId: String, userId: String,
         first: Int, last: Int, now: Date = Date(),
+        pricePerDay: Double = 0.0,
         onDone: (ReserveResult, Reservation?) -> Unit
     ) {
         checkReservation(lottery, campsiteId, userId, first, last, reservations, now)
@@ -50,7 +51,8 @@ class ReservationRepository(
 
         val reservation = Reservation(
             id = UUID.randomUUID().toString(), lotteryId = lottery.id, campsiteId = campsiteId,
-            userId = userId, startDay = first, endDay = last, agreedToRules = true
+            userId = userId, startDay = first, endDay = last, agreedToRules = true,
+            pricePerDay = pricePerDay
         )
         db.batch().apply {
             set(ref.document(reservation.id), reservation)
