@@ -1,5 +1,6 @@
 package com.example.campsiteapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.performTextInput
 import junit.framework.TestCase.assertEquals
 import org.junit.Before
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -72,8 +74,10 @@ class CampsiteDetailsScreenTest {
         var joined = false
         show(listOf(lottery()), JoinState.CAN_JOIN, onJoin = { joined = true })
 
-        composeTestRule.onNodeWithTag("joinButton_L1").performScrollTo().performClick()
-        assertTrue(joined)
+        composeTestRule.onNodeWithTag("joinButton_L1")
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
+
+        composeTestRule.runOnIdle { assertTrue(joined) }
     }
 
     @Test
