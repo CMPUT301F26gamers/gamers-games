@@ -22,6 +22,7 @@ fun MyReservationsScreen(
     campsiteRepo: CampsiteRepository,
     profilesRepository: ProfileRepository,
     isOwnerView: Boolean = false,
+    onOpenChat: (Reservation) -> Unit,
     onBack: () -> Unit
 ) {
     val myCampsiteIds = campsiteRepo.getCampsitesByOwner(profile.uid).map { it.id }
@@ -94,7 +95,8 @@ fun MyReservationsScreen(
                         entrantName = entrantName,
                         isActive = res.status == ReservationStatus.ACTIVE,
                         isOwnerView = isOwnerView,
-                        onCancelClick = { reservationToCancel = res }
+                        onCancelClick = { reservationToCancel = res },
+                        onOpenChat = { onOpenChat(res) }
                     )
                 }
             }
@@ -132,6 +134,7 @@ fun ReservationRow(
     isActive: Boolean,
     isOwnerView: Boolean,
     onCancelClick: () -> Unit,
+    onOpenChat: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -152,15 +155,25 @@ fun ReservationRow(
 
         if (isActive) {
             Spacer(modifier = Modifier.height(12.dp))
-            if (!isOwnerView) {
-                Button(
-                    onClick = onCancelClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = CampRed),
-                    modifier = Modifier.testTag("cancelButton_${reservation.id}")
-                ) {
-                    Text("Cancel Reservation")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!isOwnerView) {
+                    Button(
+                        onClick = onCancelClick,
+                        colors = ButtonDefaults.buttonColors(containerColor = CampRed),
+                        modifier = Modifier.weight(1f)
+                            .testTag("cancelButton_${reservation.id}")
+                    ) {
+                        Text("Cancel Reservation")
+                    }
                 }
-            } else {
+                Button(
+                    onClick = onOpenChat,
+                    colors = ButtonDefaults.buttonColors(containerColor = CampGreen),
+                    modifier = Modifier.weight(1f)
+                        .testTag("openChatButton_${reservation.id}")
+                ) {
+                    Text("Open Chat")
+                }
             }
         } else {
             val statusText = when (reservation.status) {
