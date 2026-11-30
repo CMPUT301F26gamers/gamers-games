@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -34,9 +35,29 @@ import com.example.campsiteapp.ui.theme.CampGreen
 fun ReservationConfirmationScreen(
     reservation: Reservation,
     campsite: Campsite?,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    notificationRepo: NotificationRepository? = null,
+    profilesRepository: ProfileRepository? = null
 ) {
     BackHandler(onBack = onDone)
+    LaunchedEffect(reservation.id) {
+        notificationRepo?.addNotification(
+            NotificationLog(
+                id = "confirmation_${reservation.id}",
+                senderId = campsite?.ownerId ?: String(),
+                recipientId = reservation.userId,
+                senderName = "System",
+                recipientName = profilesRepository?.profiles
+                    ?.find { it.uid == reservation.userId }?.name ?: reservation.userId,
+                method = NotificationMethod.IN_APP,
+                type = NotificationType.EVENT_UPDATE,
+                title = "Reservation Confirmed",
+                message = "Your reservation for ${campsite?.name} has been confirmed for ${formatDayRange(reservation.startDay, reservation.endDay)}.",
+                timestamp = System.currentTimeMillis()
+            )
+        )
+    }
+
 
     Column(Modifier.fillMaxSize().background(CampBackground)) {
         ScreenHeader(title = "Reservation Confirmed", onBack = onDone)

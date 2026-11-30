@@ -147,6 +147,7 @@ class OwnerCampsiteDetailsScreenTest {
 
         composeTestRule
             .onNodeWithTag("campsiteQrCodeImage")
+            .performScrollTo()
             .assertExists()
             .assertIsDisplayed()
     }

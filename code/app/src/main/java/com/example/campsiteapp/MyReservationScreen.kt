@@ -1,5 +1,13 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Shared reservations screen for entrants, campsite owners, and admins.
+ * Groups reservations into Active, Past, and Cancelled tabs, with an All tab for admins.
+ * Provides reservation details, chat access, and cancellation or rejection where allowed.
+ */
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -184,6 +192,22 @@ fun MyReservationsScreen(
                     onClick = {
                         reservationRepo.cancelReservation(res)
                         reservationToCancel = null
+                        val message = "Your reservation #${res.referenceNumber()} was cancelled."
+                        notificationRepo?.addNotification(
+                            NotificationLog(
+                                id = "cancellation_${res.id}",
+                                senderId = profile.uid,
+                                recipientId = res.userId,
+                                senderName = profile.name,
+                                recipientName = profilesRepository.profiles
+                                    .find { it.uid == res.userId }?.name ?: res.userId,
+                                method = NotificationMethod.IN_APP,
+                                type = NotificationType.EVENT_UPDATE,
+                                title = "Reservation Cancelled",
+                                message = message,
+                                timestamp = System.currentTimeMillis()
+                            )
+                        )
                     }
                 ) { Text("Yes, Cancel", color = CampRed) }
             },

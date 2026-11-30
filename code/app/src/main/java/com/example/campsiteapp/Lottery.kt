@@ -187,10 +187,24 @@ class Lottery(
         return drawn
     }
 
+    // "Add minimal KDocs and Comments for the missing files listed"
+    // Documentation added by Codex (2026-11-30)
+    /**
+     * Checks whether registration has ended and the initial draw has not happened.
+     *
+     * @param now The time to check
+     * @return True if the initial draw is due
+     */
     fun isDrawDue(now: Date): Boolean {
         return !drawn && now.after(registrationEnd)
     }
 
+    /**
+     * Performs the initial draw when due and marks the lottery as drawn.
+     *
+     * @param now The time used to check the registration deadline
+     * @return Newly drawn user IDs, or an empty list if no draw is due
+     */
     fun drawAutomatically(now: Date): List<String> {
         if (!isDrawDue(now)) {
             return listOf()
@@ -200,6 +214,12 @@ class Lottery(
         return drawnUsers
     }
 
+    /**
+     * Gets the displayed lottery outcome for a user.
+     *
+     * @param userId The entrant's user ID
+     * @return Pending before the draw, Won if previously drawn, or Not selected otherwise
+     */
     fun entrantStatus(userId: String): String {
         if (!drawn) {
             return "Pending"

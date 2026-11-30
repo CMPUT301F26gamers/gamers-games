@@ -16,6 +16,14 @@ import androidx.compose.ui.unit.sp
 import com.example.campsiteapp.ui.theme.CampBackground
 import com.example.campsiteapp.ui.theme.CampGreen
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/**
+ * Display information for an entrant on a lottery waitlist.
+ *
+ * @property name The entrant's display name or user ID
+ * @property status The displayed draw status: Pending, Won, or Not selected
+ */
 data class WaitlistEntry(
     val name: String,
     val status: String = "Pending" // Can be "Pending", "Won", or "Not selected"
@@ -128,5 +136,3 @@ fun OwnerLotteryListScreen(
         }
     }
 }
-
-
