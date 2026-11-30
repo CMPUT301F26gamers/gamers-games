@@ -76,6 +76,9 @@ fun BookedDatesScreen(
                     Text("Guests: " + campsite.numGuests, color = Color.White)
                     Text("Reference: " + selected.referenceNumber(), color = Color.White)
                     Text("Agreed to rules: " + if (selected.agreedToRules) "Yes" else "No", color = Color.White)
+                    if (selected.pricePerDay > 0.0) {
+                        Text("Total: " + formatPrice(selected.totalPrice()), color = Color.White)
+                    }
                 }
             }
         }

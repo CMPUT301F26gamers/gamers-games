@@ -20,7 +20,8 @@ class Reservation(
     var status: ReservationStatus = ReservationStatus.ACTIVE,
     val agreedToRules: Boolean = false,
     val guests: Int = 1,
-    val pricePerDay: Double = 0.0      // price at the time of booking
+    val pricePerDay: Double = 0.0,
+    var cancelledAt: Long = 0L
 )
 
 /** Number of days, both ends inclusive */

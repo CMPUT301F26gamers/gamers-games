@@ -297,6 +297,39 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 )
             }
         }
+        composable("chat/{reservationId}") { entry ->
+            val id = entry.arguments?.getString("reservationId")
+            val reservation = reservationRepo.reservations.firstOrNull { it.id == id }
+            val campsite = reservation?.let { campsiteRepo.get(it.campsiteId) }
+            val profile = AppUser.profile
+
+            if (reservation != null && campsite != null && profile != null) {
+                val participants = listOf(reservation.userId, campsite.ownerId)
+                if (profile.uid in participants || profile.hasRole(Roles.ADMIN)) {
+                    ChatScreen(
+                        chat = Chat(reservation.id, participants),
+                        currentUid = profile.uid,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+        composable("allReservations") {
+            val profile = AppUser.profile
+            if (profile != null && profile.hasRole(Roles.ADMIN)) {
+                MyReservationsScreen(
+                    profile = profile,
+                    reservationRepo = reservationRepo,
+                    campsiteRepo = campsiteRepo,
+                    profilesRepository = profilesRepository,
+                    isAdminView = true,
+                    onOpenChat = { reservation ->
+                        navController.navigate("chat/${reservation.id}")
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
         // Entrant view
         composable("myReservations") {
             val profile = AppUser.profile
@@ -307,6 +340,8 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     campsiteRepo = campsiteRepo,
                     profilesRepository = profilesRepository,
                     isOwnerView = false,
+                    onOpenChat = { reservation ->
+                        navController.navigate("chat/${reservation.id}")                    },
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -322,6 +357,8 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     campsiteRepo = campsiteRepo,
                     profilesRepository = profilesRepository,
                     isOwnerView = true,
+                    onOpenChat = { reservation ->
+                        navController.navigate("chat/${reservation.id}")                    },
                     onBack = { navController.popBackStack() }
                 )
             }

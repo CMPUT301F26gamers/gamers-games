@@ -38,9 +38,11 @@ import com.example.campsiteapp.ui.theme.CampsiteAppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.input.KeyboardType
 
 @Composable
 fun OwnerCampsiteDetailsScreen(
@@ -56,7 +58,7 @@ fun OwnerCampsiteDetailsScreen(
     var newOccupancy by remember { mutableStateOf("") }
     var newDescription by remember { mutableStateOf("") }
     var showEditFields by remember { mutableStateOf(false) }
-
+    var newPrice by remember { mutableStateOf("") }
 
     Column(
         modifier = modifier
@@ -98,7 +100,7 @@ fun OwnerCampsiteDetailsScreen(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .statusBarsPadding()
-                .height(300.dp)
+                .height(350.dp)
                 .padding(horizontal = 16.dp)
         ) {
             Column(
@@ -126,6 +128,11 @@ fun OwnerCampsiteDetailsScreen(
                     fontSize = 30.sp,
                     modifier = Modifier
                         .testTag("campsiteOccupancy")
+                )
+                Text(
+                    text = "Price: " + campsite.pricePerDayLabel(),
+                    fontSize = 30.sp,
+                    modifier = Modifier.testTag("campsitePrice")
                 )
                 Text(
                     text = "Rating: " + campsite.averageRating + "/5",
@@ -240,6 +247,14 @@ fun OwnerCampsiteDetailsScreen(
                         .testTag("newOccupancy")
                 )
                 TextField(
+                    value = newPrice,
+                    onValueChange = { newPrice = it },
+                    label = { Text("Price per day") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    colors = fieldColors(),
+                    modifier = Modifier.weight(1f).testTag("newPrice")
+                )
+                TextField(
                     value = newDescription,
                     onValueChange = { newDescription = it },
                     label = { Text("Description") },
@@ -250,27 +265,24 @@ fun OwnerCampsiteDetailsScreen(
                 )
                 Button(
                     onClick = {
-                        if (newCampsiteName.isNotBlank() && newCampsiteLocation.isNotBlank() && newOccupancy.isNotBlank() && newDescription.isNotBlank()) {
-                            onUpdateDetails(
-                                campsite,
-                                Campsite(
-                                    id = campsite.id,
-                                    name = newCampsiteName,
-                                    date = campsite.date,
-                                    numGuests = campsite.numGuests,
-                                    ownerId = campsite.ownerId,
-                                    location = newCampsiteLocation,
-                                    occupancy = newOccupancy.toInt(),
-                                    description = newDescription,
-                                    averageRating = campsite.averageRating,
-                                    tags = campsite.tags
-//                                    ratings = campsite.ratings
-                                )
+                        val price = if (newPrice.isBlank()) campsite.pricePerDay else newPrice.toDoubleOrNull()
+                        if (newCampsiteName.isNotBlank() && newCampsiteLocation.isNotBlank() &&
+                            newOccupancy.toIntOrNull() != null && newDescription.isNotBlank() &&
+                            price != null && price >= 0.0
+                        ) {
+                            val updated = campsite.copy(
+                                name = newCampsiteName,
+                                location = newCampsiteLocation,
+                                occupancy = newOccupancy.toInt(),
+                                description = newDescription,
+                                pricePerDay = price
                             )
-                            campsite.name = newCampsiteName
-                            campsite.location = newCampsiteLocation
-                            campsite.occupancy = newOccupancy.toInt()
-                            campsite.description = newDescription
+                            onUpdateDetails(campsite, updated)
+                            campsite.name = updated.name
+                            campsite.location = updated.location
+                            campsite.occupancy = updated.occupancy
+                            campsite.description = updated.description
+                            campsite.pricePerDay = updated.pricePerDay
                             showEditFields = !showEditFields
                         }
                     },
