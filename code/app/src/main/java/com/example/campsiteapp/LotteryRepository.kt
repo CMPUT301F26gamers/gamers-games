@@ -52,6 +52,18 @@ class LotteryRepository (
                     }
                     .joinToString(", ")
 
+                if (lottery.waitlist.isEmpty()) {
+                    notificationService?.sendNotification(
+                        senderId = "System",
+                        recipientId = lottery.ownerId,
+                        title = "Lottery Result",
+                        message = "Nobody joined the lottery for $campsiteText, so no winners were drawn.",
+                        type = NotificationType.MESSAGE,
+                        senderName = "System",
+                        method = NotificationMethod.IN_APP
+                    )
+                }
+
                 for (winnerId in winners) {
                     notificationService?.sendNotification(
                         senderId = lottery.ownerId,
@@ -127,11 +139,25 @@ class LotteryRepository (
      * @param onDone Called with true if successful.
      */
     fun declineInvite(lotteryId: String, ownerId: String, onDone: (Boolean) -> Unit = {}) {
-        ref.document(lotteryId)
-            .update("pendingInvites", FieldValue.arrayRemove(ownerId))
-            .addOnSuccessListener { onDone(true) }
-            .addOnFailureListener { onDone(false) }
+        val lottery = findLottery(lotteryId)
+        if (lottery == null) {
+            onDone(false)
+            return
+        }
+
+        // 1. Find all campsites in this lottery that belong to the declining owner
+        val campsitesToRemove = campsiteRepository?.campsites
+            ?.filter { it.ownerId == ownerId && it.id in lottery.campsiteIds }
+            ?.map { it.id } ?: emptyList()
+
+        // 2. Remove them from the local lottery object
+        lottery.campsiteIds.removeAll(campsitesToRemove.toSet())
+        lottery.pendingInvites.remove(ownerId)
+
+        // 3. Save the updated lottery to Firebase
+        save(lottery, onDone)
     }
+
 
     /**
      * Creates a new lottery for one or more campsites and saves it
@@ -350,7 +376,21 @@ class LotteryRepository (
         val lottery = findLottery(lotteryId)
         if (lottery == null || !lottery.decline(userId, now)) { onDone(false); return }
         if (now.after(lottery.registrationEnd)) {
-            lottery.drawWinners(1, System.nanoTime(), now)   // empty if nobody is left
+            val replacements = lottery.drawWinners(1, System.nanoTime(), now)   // empty if nobody is left
+            val campsiteText = lottery.campsiteIds
+                .mapNotNull { campsiteRepository?.get(it)?.name }
+                .joinToString(", ")
+            for (winnerId in replacements) {
+                notificationService?.sendNotification(
+                    senderId = lottery.ownerId,
+                    recipientId = winnerId,
+                    title = "Lottery Result",
+                    message = "Congratulations! You won the lottery for $campsiteText.",
+                    type = NotificationType.MESSAGE,
+                    senderName = "System",
+                    method = NotificationMethod.IN_APP
+                )
+            }
         }
         ref.document(lotteryId).update("winners", lottery.winners, "declined", lottery.declined)
             .addOnSuccessListener { onDone(true) }
