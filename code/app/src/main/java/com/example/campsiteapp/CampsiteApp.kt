@@ -378,7 +378,10 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 CampsiteDetailsScreen(
                     campsite = campsite,
                     profile = profile,
-                    lotteries = lotteryRepo.getLotteries(campsite.id),
+                    lotteries = lotteryRepo.getLotteries(campsite.id).filter { lottery ->
+                        val campsiteOwner = campsite.ownerId
+                        campsiteOwner == lottery.ownerId || campsiteOwner in lottery.coOwnerIds
+                    },
                     joinStateOf = { lotteryRepo.joinState(it, profile.uid, Date()) },
                     onJoin = { lottery, done -> lotteryRepo.enter(lottery, profile.uid, Date(), done) },
                     onLeave = { lottery, done -> lotteryRepo.leave(lottery, profile.uid, done) },

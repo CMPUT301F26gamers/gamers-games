@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -38,6 +39,7 @@ import com.example.campsiteapp.ui.theme.CampGreen
 import com.example.campsiteapp.ui.theme.CampGreenLight
 import com.example.campsiteapp.ui.theme.CampLabelGrey
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.TextButton
 import com.example.campsiteapp.ui.theme.CampRed
 import java.util.Date
 
@@ -50,7 +52,6 @@ import java.util.Date
  * valid range is selected and booking is open. Logic using
  * [checkReservation]
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReservationScreen(
     lottery: Lottery,
@@ -184,4 +185,24 @@ fun ReservationScreen(
             onDismiss = { showDecline = false }
         )
     }
+}
+
+/**
+ * Confirmation dialog warning that declining a reservation cannot be undone
+ */
+@Composable
+fun DeclineDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Decline reservation?") },
+        text = { Text("This cannot be undone. The lottery will pick a new winner.") },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag("confirmDecline")) {
+                Text("Decline", color = CampError)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("cancelDecline")) { Text("Cancel") }
+        }
+    )
 }

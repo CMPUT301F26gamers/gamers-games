@@ -127,11 +127,25 @@ class LotteryRepository (
      * @param onDone Called with true if successful.
      */
     fun declineInvite(lotteryId: String, ownerId: String, onDone: (Boolean) -> Unit = {}) {
-        ref.document(lotteryId)
-            .update("pendingInvites", FieldValue.arrayRemove(ownerId))
-            .addOnSuccessListener { onDone(true) }
-            .addOnFailureListener { onDone(false) }
+        val lottery = findLottery(lotteryId)
+        if (lottery == null) {
+            onDone(false)
+            return
+        }
+
+        // 1. Find all campsites in this lottery that belong to the declining owner
+        val campsitesToRemove = campsiteRepository?.campsites
+            ?.filter { it.ownerId == ownerId && it.id in lottery.campsiteIds }
+            ?.map { it.id } ?: emptyList()
+
+        // 2. Remove them from the local lottery object
+        lottery.campsiteIds.removeAll(campsitesToRemove.toSet())
+        lottery.pendingInvites.remove(ownerId)
+
+        // 3. Save the updated lottery to Firebase
+        save(lottery, onDone)
     }
+
 
     /**
      * Creates a new lottery for one or more campsites and saves it
