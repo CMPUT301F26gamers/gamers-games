@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Reusable circular profile image for profile screens and lists.
+ * Decodes the stored image off the main thread and shows a placeholder background when absent.
+ */
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image

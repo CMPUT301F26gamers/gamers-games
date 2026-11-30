@@ -36,6 +36,15 @@ class LotteryRepository (
         }
     }
 
+    // "Add minimal KDocs and Comments for the missing files listed"
+    // Documentation added by Codex (2026-11-30)
+    /**
+     * Draws and saves lotteries whose registration period has ended.
+     * Requests result notifications for winners and other entrants, or the owner if nobody joined.
+     *
+     * @param now The time used to check whether draws are due
+     * @param onDone Receives the save result for each lottery processed
+     */
     fun drawDueLotteries(now: Date, onDone: (Boolean) -> Unit = {}) {
         for (lottery in lotteries) {
             if (lottery.isDrawDue(now)) {
@@ -91,6 +100,13 @@ class LotteryRepository (
         }
     }
 
+    /**
+     * Builds display entries for a lottery's waitlist using profile names and draw status.
+     *
+     * @param lottery The lottery whose waitlist to display
+     * @param names User IDs mapped to display names
+     * @return Waitlist entries, using the user ID when no name is available
+     */
     fun waitlistEntries(lottery: Lottery, names: Map<String, String>): List<WaitlistEntry> {
         return lottery.waitlist.map { userId ->
             WaitlistEntry(
@@ -372,6 +388,15 @@ class LotteryRepository (
     fun pendingLotteries(userId: String, now: Date = Date()): List<Lottery> =
         lotteries.filter { userId in it.winners && !now.after(it.bookingEnd) }
 
+    /**
+     * Records a pending winner's declined offer while booking is open.
+     * Draws a replacement when registration has ended and requests a notification for that winner.
+     *
+     * @param lotteryId The lottery ID
+     * @param userId The user declining the offer
+     * @param now The time used to check the booking and registration periods
+     * @param onDone Receives true if the update is saved, or false if declining fails
+     */
     fun decline(lotteryId: String, userId: String, now: Date, onDone: (Boolean) -> Unit = {}) {
         val lottery = findLottery(lotteryId)
         if (lottery == null || !lottery.decline(userId, now)) { onDone(false); return }

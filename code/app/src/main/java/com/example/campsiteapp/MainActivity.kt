@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Entry activity that displays the Compose app.
+ * Applies the app theme and passes system bar padding to the root navigation.
+ */
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent

@@ -9,12 +9,11 @@ import androidx.navigation.compose.rememberNavController
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
 /**
- * Repository responsible for storing and retrieving notifications from Firestore.
- *
- * Notifications are synchronized with the "notifications" collection using a
- * snapshot listener, allowing the local notification list to stay up to date
- * with changes made by any user of the application.
+ * Saves notification logs in Firestore and listens for updates.
+ * The local state list supplies notifications to the app's screens.
  */
 class NotificationRepository {
     private val db = Firebase.firestore
@@ -44,22 +43,19 @@ class NotificationRepository {
     }
 
     /**
-     * Adds a notification to Firestore.
+     * Saves a notification log using its ID as the Firestore document ID.
      *
-     * If a notification with the same ID already exists, it will be overwritten.
-     *
-     * @param notification The notification to store.
+     * @param notification The notification to store
      */
     fun addNotification(notification: NotificationLog) {
         notificationsRef.document(notification.id).set(notification)
     }
 
     /**
-     * Retrieves a notification by its unique identifier.
+     * Finds a notification in the local list.
      *
-     * @param notificationId The ID of the notification to search for.
-     * @return The matching notification, or null if no notification exists
-     * with the supplied ID.
+     * @param notificationId The notification ID
+     * @return The matching notification, or null if it is not loaded
      */
     fun getNotification(notificationId: String): NotificationLog? {
 
@@ -69,22 +65,16 @@ class NotificationRepository {
     }
 
     /**
-     * All notifications currently loaded from Firestore.
-     *
-     * The returned list is automatically updated when Firestore changes.
+     * Gets all locally loaded notification logs.
      */
     val notifications: List<NotificationLog>
         get() = _notifications
 
     /**
-     * Returns all notifications addressed to a specific user.
+     * Gets locally loaded notifications addressed to a user.
      *
-     * This is primarily used by the user notifications screen to display
-     * only notifications intended for the currently signed-in user.
-     *
-     * @param userId The recipient's unique user ID.
-     * @return A list containing all notifications whose recipient ID matches
-     * the supplied user ID.
+     * @param userId The recipient's user ID
+     * @return Notifications for that recipient
      */
     fun getNotificationsForUser(
         userId: String
