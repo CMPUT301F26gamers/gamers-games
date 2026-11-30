@@ -84,6 +84,7 @@ fun DashboardScreen(
             DashboardButton("Register Campsite", navController, "registerCampsite")
             DashboardButton("Lottery Waitlist", navController, "selectLotteryForWaitlist")
             DashboardButton("View Reservations", navController, "ownerReservations")
+            DashboardButton("Sent Notifications", navController, "sentNotifications")
         }
 
         // Admin features

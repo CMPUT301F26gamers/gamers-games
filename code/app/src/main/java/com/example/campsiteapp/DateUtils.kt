@@ -83,3 +83,9 @@ fun formatDayRange(startDay: Int, endDay: Int): String {
     val end = fmt.format(endDay.toDate())
     return if (startDay == endDay) start else "$start – $end"
 }
+
+fun formatPrice(amount: Double): String =
+    "\$" + String.format(Locale.getDefault(), "%.2f", amount)
+
+fun Campsite.pricePerDayLabel(): String =
+    if (pricePerDay > 0.0) "${formatPrice(pricePerDay)}/day" else "Free"

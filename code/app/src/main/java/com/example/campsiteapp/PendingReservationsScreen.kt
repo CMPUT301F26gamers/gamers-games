@@ -62,7 +62,8 @@ fun PendingReservationsScreen(
             won.forEach { lottery ->
                 val confirmed = lottery.confirmedCampsites(campsiteRepo)
                 confirmed.forEach { campsiteId ->
-                    val name = campsiteRepo.get(campsiteId)?.name ?: campsiteId
+                    val campsite = campsiteRepo.get(campsiteId)
+                    val name = campsite?.name ?: campsiteId
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -84,8 +85,12 @@ fun PendingReservationsScreen(
                                 "Stay: ${fmt.format(lottery.lotteryStart)} – ${fmt.format(lottery.lotteryEnd)}",
                                 color = Color.DarkGray, fontSize = 13.sp
                             )
+                            Text(
+                                campsite?.pricePerDayLabel() ?: "",
+                                color = Color.DarkGray, fontSize = 13.sp
+                            )
 
-                            if (lottery.campsiteIds.size > 1) {
+                            if (confirmed.size > 1) {
                                 Text(
                                     "Note: Booking this forfeits the others in this lottery.",
                                     color = CampError,

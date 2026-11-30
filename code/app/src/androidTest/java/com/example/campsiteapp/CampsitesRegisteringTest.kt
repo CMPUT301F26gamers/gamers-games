@@ -30,7 +30,7 @@ class RegisterCampsiteTest {
     private fun showScreen() {
         composeTestRule.setContent {
             RegisterCampsiteScreen(
-                onRegister = { name, location, maxGuests, description, tags ->
+                onRegister = { name, location, maxGuests, description, tags, _ ->
                     registerCalled = true
                     savedName = name
                     savedLocation = location
@@ -55,7 +55,7 @@ class RegisterCampsiteTest {
 
         composeTestRule.setContent {
             RegisterCampsiteScreen(
-                onRegister = { name, location, _, _, _ ->
+                onRegister = { name, location, _, _, _, _ ->
                     savedName = name
                     savedLocation = location
                 },

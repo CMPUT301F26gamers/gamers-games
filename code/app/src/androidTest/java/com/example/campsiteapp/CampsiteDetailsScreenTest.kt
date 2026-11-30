@@ -1,5 +1,6 @@
 package com.example.campsiteapp
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.performTextInput
 import junit.framework.TestCase.assertEquals
 import org.junit.Before
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -66,23 +68,38 @@ class CampsiteDetailsScreenTest {
         show(emptyList())
         composeTestRule.onNodeWithTag("lotteryRow_L1").assertDoesNotExist()
     }
-
     @Test
     fun canJoin_clickCallsOnJoin() {
         var joined = false
-        show(listOf(lottery()), JoinState.CAN_JOIN, onJoin = { joined = true })
+        composeTestRule.setContent {
+            LotteryRow(
+                lottery = lottery(),
+                state = JoinState.CAN_JOIN,
+                canLeave = false,
+                onJoin = { joined = true },
+                onLeave = {}
+            )
+        }
 
-        composeTestRule.onNodeWithTag("joinButton_L1").performScrollTo().performClick()
-        assertTrue(joined)
+        composeTestRule.onNodeWithTag("joinButton_L1").performClick()
+        composeTestRule.runOnIdle { assertTrue(joined) }
     }
 
     @Test
     fun onWaitlist_showsLeaveAndCallsOnLeave() {
         var left = false
-        show(listOf(lottery(onWaitlist = true)), JoinState.ON_WAITLIST, onLeave = { left = true })
+        composeTestRule.setContent {
+            LotteryRow(
+                lottery = lottery(onWaitlist = true),
+                state = JoinState.ON_WAITLIST,
+                canLeave = true,
+                onJoin = {},
+                onLeave = { left = true }
+            )
+        }
 
-        composeTestRule.onNodeWithTag("leaveButton_L1").performScrollTo().performClick()
-        assertTrue(left)
+        composeTestRule.onNodeWithTag("leaveButton_L1").performClick()
+        composeTestRule.runOnIdle { assertTrue(left) }
     }
 
     @Test

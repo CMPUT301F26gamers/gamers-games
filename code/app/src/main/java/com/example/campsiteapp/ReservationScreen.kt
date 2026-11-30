@@ -120,6 +120,21 @@ fun ReservationScreen(
                     }
                     error?.let { FieldError(it) }
 
+                    Text(
+                        "Price: ${campsite.pricePerDayLabel()}",
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 16.dp).testTag("reservePrice")
+                    )
+                    if (valid && first != null && last != null && campsite.pricePerDay > 0.0) {
+                        val days = last - first + 1
+                        Text(
+                            "Total: ${formatPrice(campsite.pricePerDay * days)} ($days days)",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 16.dp).testTag("reserveTotal")
+                        )
+                    }
+
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(horizontal = 8.dp)
@@ -137,7 +152,10 @@ fun ReservationScreen(
                         enabled = valid && bookingOpen && agreed,
                         onClick = {
                             if (first != null && last != null) {
-                                reservationRepo.reserve(lottery, campsite.id, userId, first, last) { result, reservation ->
+                                reservationRepo.reserve(
+                                    lottery, campsite.id, userId, first, last,
+                                    pricePerDay = campsite.pricePerDay
+                                ){ result, reservation ->
                                     when (result) {
                                         ReserveResult.SAVED -> if (reservation != null) onReserved(reservation)
                                         ReserveResult.TAKEN -> error = "Those dates were just taken. Please pick again."

@@ -475,4 +475,61 @@ class LotteryRepositoryTest {
             )
         }
     }
+
+    @Test
+    fun drawDueLotteriesNotifiesOwnerWhenNobodyJoined() {
+        val notificationService = mockk<NotificationService>(relaxed = true)
+        val repo = LotteryRepository(ref = ref, notificationService = notificationService)
+        val lottery = Lottery(id = "l1", ownerId = "owner1", campsiteIds = mutableListOf("camp1"))
+        lottery.setPeriods(
+            date(1, 6, 2099), date(9, 6, 2099),
+            date(10, 6, 2099), date(19, 6, 2099),
+            date(20, 6, 2099), date(25, 6, 2099)
+        )
+        repo.lotteries.add(lottery)
+
+        repo.drawDueLotteries(afterReg)
+
+        verify(exactly = 1) {
+            notificationService.sendNotification(
+                senderId = any(),
+                recipientId = "owner1",
+                title = "Lottery Result",
+                message = match { it.contains("Nobody joined") },
+                type = NotificationType.MESSAGE,
+                senderName = "System",
+                method = NotificationMethod.IN_APP
+            )
+        }
+    }
+
+    @Test
+    fun declineNotifiesTheReplacementWinner() {
+        val notificationService = mockk<NotificationService>(relaxed = true)
+        val repo = LotteryRepository(ref = ref, notificationService = notificationService)
+        val lottery = Lottery(id = "l1", ownerId = "owner1", campsiteIds = mutableListOf("camp1"))
+        lottery.setPeriods(
+            date(1, 6, 2099), date(9, 6, 2099),
+            date(10, 6, 2099), date(19, 6, 2099),
+            date(20, 6, 2099), date(25, 6, 2099)
+        )
+        lottery.waitlist.addAll(listOf("u1", "u2"))
+        lottery.winners.add("u1")
+        lottery.drawn = true
+        repo.lotteries.add(lottery)
+
+        repo.decline("l1", "u1", date(15, 6, 2099))
+
+        verify(exactly = 1) {
+            notificationService.sendNotification(
+                senderId = "owner1",
+                recipientId = "u2",
+                title = "Lottery Result",
+                message = match { it.contains("Congratulations") },
+                type = NotificationType.MESSAGE,
+                senderName = "System",
+                method = NotificationMethod.IN_APP
+            )
+        }
+    }
 }
