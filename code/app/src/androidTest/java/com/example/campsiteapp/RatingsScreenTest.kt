@@ -36,19 +36,19 @@ class RatingsScreenTest {
     @Test
     fun test_entrant() {
         composeTestRule
-            .onNodeWithText("Rating: 1")
+            .onNodeWithText("Rating: 1/5")
             .assertExists()
 
         composeTestRule
-            .onNodeWithText("Rating: 2")
+            .onNodeWithText("Rating: 2/5")
             .assertExists()
 
         composeTestRule
-            .onNodeWithText("Rating: 3")
+            .onNodeWithText("Rating: 3/5")
             .assertDoesNotExist()
 
         composeTestRule
-            .onNodeWithText("Rating: 5")
+            .onNodeWithText("Rating: 5/5")
             .assertExists()
 
         composeTestRule
@@ -123,7 +123,7 @@ class RatingsScreenTest {
             .performClick()
 
         composeTestRule
-            .onNodeWithText("Rating: 1")
+            .onNodeWithText("Rating: 1/5")
             .assertDoesNotExist()
 
         composeTestRule
@@ -131,7 +131,7 @@ class RatingsScreenTest {
             .performClick()
 
         composeTestRule
-            .onNodeWithText("Rating: 2")
+            .onNodeWithText("Rating: 2/5")
             .assertExists()
 
         composeTestRule
@@ -143,7 +143,7 @@ class RatingsScreenTest {
             .performClick()
 
         composeTestRule
-            .onNodeWithText("Rating: 5")
+            .onNodeWithText("Rating: 5/5")
             .assertDoesNotExist()
 
         composeTestRule
