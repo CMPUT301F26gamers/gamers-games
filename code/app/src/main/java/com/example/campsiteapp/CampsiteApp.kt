@@ -361,6 +361,7 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     reservationRepo = reservationRepo,
                     campsiteRepo = campsiteRepo,
                     profilesRepository = profilesRepository,
+                    notificationRepo = notificationRepo,
                     isOwnerView = true,
                     onOpenChat = { reservation ->
                         navController.navigate("chat/${reservation.id}")                    },
