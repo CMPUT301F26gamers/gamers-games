@@ -2,6 +2,7 @@ package com.example.campsiteapp
 
 //import androidx.compose.runtime.mutableStateListOf
 //import androidx.room.util.copy
+import com.google.firebase.firestore.Blob
 import java.util.Date
 import kotlin.math.roundToInt
 /**
@@ -34,7 +35,8 @@ data class Campsite(
     var averageRating: Double = 0.0,
     var tags: List<String> = listOf(),
     var ratings: List<Rating> = emptyList(),
-    var pricePerDay: Double = 0.0
+    var pricePerDay: Double = 0.0,
+    var promoImage: Blob? = null
 //    val ratings: MutableList<Rating> = mutableListOf()
 ) {
 //    val ratings = mutableStateListOf<Rating>()

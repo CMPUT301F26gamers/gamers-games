@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.firebase.Firebase
+import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.firestore
 import java.util.Calendar
 import java.util.Date
@@ -88,5 +89,14 @@ class CampsiteRepository : CampsiteRepo {
         campsitesRef.document(oldCampsite.id).set(newCampsite)
             .addOnSuccessListener { println("Successfully updated document: ${oldCampsite.id}") }
             .addOnFailureListener { e -> println("Failed to update document: ${e.message}") }
+    }
+
+    fun savePromoImage(campsite: Campsite, image: Blob, onComplete: (Boolean) -> Unit) {
+        campsitesRef.document(campsite.id).update("promoImage", image)
+            .addOnSuccessListener {
+                campsite.promoImage = image
+                onComplete(true)
+            }
+            .addOnFailureListener { onComplete(false) }
     }
 }

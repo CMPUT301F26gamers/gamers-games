@@ -281,7 +281,8 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                     profile = profile,
                     onBack = { navController.popBackStack() },
                     onUpdateDetails = { old, new -> campsiteRepo.updateCampsite(old, new) },
-                    onViewBookedDates = { navController.navigate("bookedDates/${campsite.id}") }
+                    onViewBookedDates = { navController.navigate("bookedDates/${campsite.id}") },
+                    onSavePromoImage = { image, done -> campsiteRepo.savePromoImage(campsite, image, done) }
                 )
             }
         }
