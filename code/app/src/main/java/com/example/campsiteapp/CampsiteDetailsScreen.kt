@@ -313,7 +313,7 @@ fun CampsiteDetailsScreen(
 }
 
 @Composable
-private fun LotteryRow(
+internal fun LotteryRow(
     lottery: Lottery,
     state: JoinState,
     canLeave: Boolean,
