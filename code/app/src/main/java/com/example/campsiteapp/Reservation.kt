@@ -18,9 +18,12 @@ class Reservation(
     val startDay: Int = 0,
     val endDay: Int = 0,
     var status: ReservationStatus = ReservationStatus.ACTIVE,
-    val agreedToRules: Boolean = false
+    val agreedToRules: Boolean = false,
+    val guests: Int = 1
 )
 
+/** The short code shown to users, e.g. "A1B2C3D4" */
+fun Reservation.referenceNumber(): String = id.take(8).uppercase()
 fun reservationOn(day: Int, reservations: List<Reservation>): Reservation? =
     reservations.firstOrNull { day in it.startDay..it.endDay }
 

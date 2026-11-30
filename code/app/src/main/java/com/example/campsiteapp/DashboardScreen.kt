@@ -2,8 +2,6 @@ package com.example.campsiteapp
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,82 +20,82 @@ fun DashboardScreen(
 ) {
     val profile = AppUser.profile
 
-    // Scaffold handles the fixed Header (topBar), Footer (bottomBar), and scrolling Body
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .background(Color(0xFF006838))
-            )
-        },
-        bottomBar = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .background(Color(0xFF006838))
-            )
-        },
-        containerColor = Color.Black
-    ) { innerPadding ->
-        Column(
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Green header
+        Spacer(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Dashboard",
-                color = Color.White,
-                fontSize = 24.sp,
-                modifier = Modifier.padding(20.dp)
+                .fillMaxWidth()
+                .height(50.dp)
+                .background(Color(0xFF006838))
+        )
+
+        Text(
+            text = "Dashboard",
+            color = Color.White,
+            fontSize = 24.sp,
+            modifier = Modifier.padding(20.dp)
+        )
+
+        // Common features
+        DashboardButton("Campsites", navController, "campsites")
+        DashboardButton("My Profile", navController, "profile")
+        DashboardButton("Notifications", navController, "userNotifications")
+        Button(
+            onClick = {
+                navController.navigate("scanner")
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.LightGray,
+                contentColor = Color.Black
             )
-
-            // Common features
-            DashboardButton("Campsites", navController, "campsites")
-            DashboardButton("My Profile", navController, "profile")
-
-            Button(
-                onClick = { navController.navigate("scanner") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.LightGray,
-                    contentColor = Color.Black
-                )
-            ) {
-                Text("Scan Campsite QR")
-            }
-
-            // Entrant features
-            if (profile?.hasRole(Roles.ENTRANT) == true) {
-                DashboardButton("Pending Reservations", navController, "pendingReservations")
-                DashboardButton("My Reservations", navController, "myReservations")
-            }
-
-            // Owner features
-            if (profile?.hasRole(Roles.OWNER) == true) {
-                DashboardButton("My Campsites", navController, "ownerCampsites")
-                DashboardButton("Create Lottery", navController, "createLottery")
-                DashboardButton("My Lotteries", navController, "ownerLotteries")
-                DashboardButton("Register Campsite", navController, "registerCampsite")
-                DashboardButton("Lottery Waitlist", navController, "selectLotteryForWaitlist")
-                DashboardButton("View Reservations", navController, "ownerReservations")
-            }
-
-            // Admin features
-            if (profile?.hasRole(Roles.ADMIN) == true) {
-                DashboardButton("Profiles", navController, "browseProfiles")
-                DashboardButton("Images", navController, "browseImages")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
+        ) {
+            Text("Scan Campsite QR")
         }
+
+        // Entrant features
+        if (profile?.hasRole(Roles.ENTRANT) == true) {
+            DashboardButton("Pending Reservations", navController, "pendingReservations")
+            DashboardButton("My Reservations", navController, "myReservations")
+        }
+
+        // Owner features
+        if (profile?.hasRole(Roles.OWNER) == true) {
+//             if (profile?.hasRole(Roles.OWNER) == true) {
+            DashboardButton("My Campsites", navController, "ownerCampsites")
+            DashboardButton("Create Lottery", navController, "createLottery")
+            DashboardButton("My Lotteries", navController, "ownerLotteries")
+            DashboardButton("Lottery Invites", navController, "pendingInvites")
+//             }
+            DashboardButton("Register Campsite", navController, "registerCampsite")
+            DashboardButton("Lottery Waitlist", navController, "selectLotteryForWaitlist"))
+            DashboardButton("View Reservations", navController, "ownerReservations")
+        }
+
+        // Admin features
+        if (profile?.hasRole(Roles.ADMIN) == true) {
+            DashboardButton("Profiles", navController, "browseProfiles")
+            DashboardButton("Images", navController, "browseImages")
+//            DashboardButton("Images",  navController, "")
+            DashboardButton("Notification Logs", navController, "adminNotifications")
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Green footer
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+                .background(Color(0xFF006838))
+        )
     }
 }
 

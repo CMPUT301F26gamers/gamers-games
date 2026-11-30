@@ -43,10 +43,10 @@ class ReservationRepository(
     fun reserve(
         lottery: Lottery, campsiteId: String, userId: String,
         first: Int, last: Int, now: Date = Date(),
-        onDone: (ReserveResult) -> Unit
+        onDone: (ReserveResult, Reservation?) -> Unit
     ) {
         checkReservation(lottery, campsiteId, userId, first, last, reservations, now)
-            ?.let { onDone(it); return }
+            ?.let { onDone(it, null); return }
 
         val reservation = Reservation(
             id = UUID.randomUUID().toString(), lotteryId = lottery.id, campsiteId = campsiteId,
@@ -60,8 +60,8 @@ class ReservationRepository(
                 "bookings", FieldValue.arrayUnion(userId)
             )
         }.commit()
-            .addOnSuccessListener { onDone(ReserveResult.SAVED) }
-            .addOnFailureListener { onDone(ReserveResult.INVALID) }
+            .addOnSuccessListener { onDone(ReserveResult.SAVED, reservation) }
+            .addOnFailureListener { onDone(ReserveResult.INVALID, null) }
     }
 
     /**

@@ -1,6 +1,11 @@
 package com.example.campsiteapp
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
@@ -42,4 +47,14 @@ class NotificationRepository {
     val notifications: List<NotificationLog>
         get() = _notifications
 
+    fun getNotificationsForUser(
+        userId: String
+    ): List<NotificationLog> {
+        //var userNotifications: List<NotificationLog>
+        //notificationsRef
+            //.whereEqualTo("recipientId", userId)
+        return notifications.filter {
+            it.recipientId == userId
+        }
+    }
 }
