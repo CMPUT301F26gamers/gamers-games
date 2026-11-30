@@ -34,9 +34,26 @@ import com.example.campsiteapp.ui.theme.CampGreen
 fun ReservationConfirmationScreen(
     reservation: Reservation,
     campsite: Campsite?,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    notificationRepo: NotificationRepository? = null,
+    profilesRepository: ProfileRepository? = null
 ) {
     BackHandler(onBack = onDone)
+    notificationRepo?.addNotification(
+        NotificationLog(
+            id = "rejection_${reservation.id}",
+            senderId = campsite?.ownerId ?: String(),
+            recipientId = reservation.userId,
+            senderName = "System",
+            recipientName = profilesRepository?.profiles
+                ?.find { it.uid == reservation.userId }?.name ?: reservation.userId,
+            method = NotificationMethod.IN_APP,
+            type = NotificationType.EVENT_UPDATE,
+            title = "Reservation Confirmed",
+            message = "Your reservation for ${campsite?.name} has been confirmed for ${reservation.startDay} to ${reservation.endDay}.",
+            timestamp = System.currentTimeMillis()
+        )
+    )
 
     Column(Modifier.fillMaxSize().background(CampBackground)) {
         ScreenHeader(title = "Reservation Confirmed", onBack = onDone)

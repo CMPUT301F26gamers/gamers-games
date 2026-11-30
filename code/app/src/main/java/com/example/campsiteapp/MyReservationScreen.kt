@@ -184,6 +184,22 @@ fun MyReservationsScreen(
                     onClick = {
                         reservationRepo.cancelReservation(res)
                         reservationToCancel = null
+                        val message = "Your reservation #${res.referenceNumber()} was cancelled."
+                        notificationRepo?.addNotification(
+                            NotificationLog(
+                                id = "cancellation_${res.id}",
+                                senderId = profile.uid,
+                                recipientId = res.userId,
+                                senderName = profile.name,
+                                recipientName = profilesRepository.profiles
+                                    .find { it.uid == res.userId }?.name ?: res.userId,
+                                method = NotificationMethod.IN_APP,
+                                type = NotificationType.EVENT_UPDATE,
+                                title = "Reservation Cancelled",
+                                message = message,
+                                timestamp = System.currentTimeMillis()
+                            )
+                        )
                     }
                 ) { Text("Yes, Cancel", color = CampRed) }
             },
