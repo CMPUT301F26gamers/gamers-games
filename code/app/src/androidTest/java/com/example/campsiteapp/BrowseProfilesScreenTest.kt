@@ -4,11 +4,15 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.navigation.compose.rememberNavController
@@ -33,6 +37,7 @@ class BrowseProfilesScreenTest {
         Profile(uid = "4", name = "Mark T.", email = "MarkEmail")
     )
     private var deletedProfile: Profile? = null
+    private var madeAdmin: Profile? = null
 
     @Before
     fun setUp() {
@@ -43,6 +48,10 @@ class BrowseProfilesScreenTest {
                 onDeleteProfile = { profile ->
                     deletedProfile = profile
                     testingProfiles.remove(profile)
+                },
+                onMakeAdmin = { profile, done ->
+                    madeAdmin = profile
+                    done(true)
                 }
             )
         }
@@ -50,10 +59,14 @@ class BrowseProfilesScreenTest {
 
     @Test
     fun testProfilesDisplayed() {
-        composeTestRule.onNodeWithText("Alex P.").assertExists()
-        composeTestRule.onNodeWithText("Jane D.").assertExists()
-        composeTestRule.onNodeWithText("Sam K.").assertExists()
-        composeTestRule.onNodeWithText("Mark T.").assertExists()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Alex P."))
+        composeTestRule.onNodeWithText("Alex P.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Jane D."))
+        composeTestRule.onNodeWithText("Jane D.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Sam K."))
+        composeTestRule.onNodeWithText("Sam K.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Mark T."))
+        composeTestRule.onNodeWithText("Mark T.").assertIsDisplayed()
     }
 
     // This photo implementation was provided via Codex (2026-11-05):
@@ -80,7 +93,9 @@ class BrowseProfilesScreenTest {
 
     @Test
     fun tappingProfileShowsSelectedDetailsAndCloseDismissesThem() {
-        composeTestRule.onNodeWithText("Jane D.").performClick()
+        composeTestRule.onNodeWithTag("profilesList").performScrollToNode(hasText("Jane D."))
+        composeTestRule.onNodeWithTag("profileRow_2")
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
 
         composeTestRule.onNodeWithText("Email: JaneEmail").assertIsDisplayed()
         composeTestRule.onNodeWithText("Email: AlexEmail").assertDoesNotExist()
@@ -95,6 +110,17 @@ class BrowseProfilesScreenTest {
         composeTestRule.onNodeWithText("Jane D.").assertDoesNotExist()
         composeTestRule.onNodeWithText("Sam K.").assertDoesNotExist()
         composeTestRule.onNodeWithText("Mark T.").assertDoesNotExist()
+    }
+
+    @Test
+    fun testMakeAdmin() {
+        composeTestRule.onNodeWithTag("makeAdmin_2").performClick()
+        composeTestRule.runOnIdle { assertNull(madeAdmin) }
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_1").performClick()
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_2").performClick()
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_3").performClick()
+        composeTestRule.runOnIdle { assertEquals("2", madeAdmin?.uid) }
+        composeTestRule.onNodeWithTag("confirmMakeAdmin_3").assertDoesNotExist()
     }
 
     @Test
