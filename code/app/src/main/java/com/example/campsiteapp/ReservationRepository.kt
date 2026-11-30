@@ -69,7 +69,9 @@ class ReservationRepository(
      */
     fun cancelReservation(reservation: Reservation, onDone: (Boolean) -> Unit = {}) {
         ref.document(reservation.id)
-            .update("status", ReservationStatus.CANCELLED_BY_ENTRANT)
+            .update("status", ReservationStatus.CANCELLED_BY_ENTRANT,
+                "cancelledAt", System.currentTimeMillis()
+            )
             .addOnSuccessListener { onDone(true) }
             .addOnFailureListener { onDone(false) }
     }

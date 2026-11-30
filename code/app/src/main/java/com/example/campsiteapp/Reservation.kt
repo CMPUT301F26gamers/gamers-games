@@ -19,7 +19,8 @@ class Reservation(
     val endDay: Int = 0,
     var status: ReservationStatus = ReservationStatus.ACTIVE,
     val agreedToRules: Boolean = false,
-    val guests: Int = 1
+    val guests: Int = 1,
+    var cancelledAt: Long = 0L
 )
 
 /** The short code shown to users, e.g. "A1B2C3D4" */

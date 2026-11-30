@@ -67,6 +67,7 @@ fun MyReservationsScreen(
             0 -> myReservations.filter { it.status == ReservationStatus.ACTIVE }
             1 -> myReservations.filter { it.status == ReservationStatus.PAST }
             2 -> myReservations.filter { it.status == ReservationStatus.CANCELLED_BY_ENTRANT || it.status == ReservationStatus.REJECTED_BY_OWNER }
+                .sortedByDescending { it.cancelledAt }
             else -> emptyList()
         }
 
