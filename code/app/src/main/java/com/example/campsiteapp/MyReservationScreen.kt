@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.campsiteapp.ui.theme.*
+import java.util.Date
 
 @Composable
 fun MyReservationsScreen(
@@ -71,12 +72,15 @@ fun MyReservationsScreen(
             }
         }
 
-        // Determine which list to show based on the selected tab
+        // The end day is inclusive, so a reservation becomes past the next day.
+        val today = Date().toDay()
         val displayList = if (isAdminView && selectedTab == 0) myReservations
         else when (if (isAdminView) selectedTab - 1 else selectedTab) {
-            0 -> myReservations.filter { it.status == ReservationStatus.ACTIVE }
-            1 -> myReservations.filter { it.status == ReservationStatus.PAST }
-                .sortedByDescending { it.endDay }
+            0 -> myReservations.filter { it.status == ReservationStatus.ACTIVE && it.endDay >= today }
+            1 -> myReservations.filter {
+                it.status == ReservationStatus.PAST ||
+                    (it.status == ReservationStatus.ACTIVE && it.endDay < today)
+            }.sortedByDescending { it.endDay }
             2 -> myReservations.filter { it.status == ReservationStatus.CANCELLED_BY_ENTRANT || it.status == ReservationStatus.REJECTED_BY_OWNER }
                 .sortedByDescending { it.cancelledAt }
             else -> emptyList()
@@ -104,7 +108,7 @@ fun MyReservationsScreen(
                         reservation = res,
                         campsiteName = campsiteName,
                         entrantName = entrantName,
-                        isActive = res.status == ReservationStatus.ACTIVE,
+                        isActive = res.status == ReservationStatus.ACTIVE && res.endDay >= today,
                         isOwnerView = isOwnerView,
                         isAdminView = isAdminView,
                         onCancelClick = { reservationToCancel = res },
@@ -215,9 +219,8 @@ fun ReservationRow(
 
         if (isOwnerView || isAdminView) {
             Text("Entrant: $entrantName", fontSize = 14.sp, color = Color.DarkGray, fontWeight = FontWeight.Bold)
-        } else {
-            Text("Ref: #${reservation.referenceNumber()}", fontSize = 14.sp, color = Color.DarkGray)
         }
+        Text("Ref: #${reservation.referenceNumber()}", fontSize = 14.sp, color = Color.DarkGray)
 
         Text("Dates: ${formatDayRange(reservation.startDay, reservation.endDay)}", fontSize = 14.sp, color = Color.Black)
 
@@ -259,11 +262,11 @@ fun ReservationRow(
                 ReservationStatus.CANCELLED_BY_ENTRANT -> "Cancelled by entrant"
                 ReservationStatus.REJECTED_BY_OWNER -> "Rejected by owner"
                 ReservationStatus.PAST -> "Past"
-                else -> ""
+                ReservationStatus.ACTIVE -> "Past" // The stay ended, though Firestore still has ACTIVE.
             }
             Text(
                 text = "Status: $statusText",
-                color = if (reservation.status == ReservationStatus.PAST) Color.Gray else CampRed,
+                color = if (statusText == "Past") Color.Gray else CampRed,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 8.dp)
             )
