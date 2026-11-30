@@ -171,6 +171,14 @@ fun CameraPreview(
     }
 }
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/**
+ * Analyzes camera frames for QR codes using ML Kit.
+ * Reports the first detected code's raw value and releases each frame after processing.
+ *
+ * @property onQrCodeDetected Callback receiving the detected QR code text
+ */
 class BarcodeAnalyzer(private val onQrCodeDetected: (String) -> Unit) : ImageAnalysis.Analyzer {
     private val scanner = BarcodeScanning.getClient(
         BarcodeScannerOptions.Builder()
@@ -178,6 +186,11 @@ class BarcodeAnalyzer(private val onQrCodeDetected: (String) -> Unit) : ImageAna
             .build()
     )
 
+    /**
+     * Processes a camera frame and closes it when processing finishes.
+     *
+     * @param imageProxy The frame supplied by CameraX
+     */
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         val mediaImage = imageProxy.image

@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Screen where a user manages their profile and notification preference.
+ * Supports editing contact information, changing the profile image, viewing policies, and deleting the profile.
+ */
+
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

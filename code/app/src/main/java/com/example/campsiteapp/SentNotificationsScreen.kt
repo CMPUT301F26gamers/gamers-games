@@ -1,5 +1,12 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Screen where an owner reviews the notifications they have sent.
+ * Groups matching messages sent within the same minute and shows their recipients when selected.
+ */
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +34,14 @@ import androidx.navigation.NavController
 import java.text.DateFormat
 import java.util.Date
 
+/**
+ * A group of matching notification logs shown as one sent message.
+ *
+ * @property title The shared notification title
+ * @property message The shared message body
+ * @property timestamp The latest timestamp in the group, in milliseconds
+ * @property recipientIds Recipient IDs collected from the grouped logs
+ */
 data class SentNotification(
     val title: String,
     val message: String,
@@ -34,6 +49,13 @@ data class SentNotification(
     val recipientIds: List<String>
 )
 
+/**
+ * Groups notifications with the same title and body within the same minute.
+ * The caller supplies the logs for the sender being displayed.
+ *
+ * @param notifications The notification logs to group
+ * @return Grouped messages ordered by their latest timestamp, newest first
+ */
 fun groupSentNotifications(notifications: List<NotificationLog>): List<SentNotification> =
     notifications.groupBy { Triple(it.title, it.message, it.timestamp / 60_000) }
         .values

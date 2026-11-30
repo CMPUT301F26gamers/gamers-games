@@ -2,6 +2,11 @@ package com.example.campsiteapp
 
 import java.util.Date
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/**
+ * States used to separate active, cancelled, rejected, and past reservations.
+ */
 enum class ReservationStatus {
     ACTIVE,
     CANCELLED_BY_ENTRANT,
@@ -26,13 +31,26 @@ class Reservation(
 
 /** Number of days, both ends inclusive */
 fun Reservation.days(): Int = endDay - startDay + 1
+/**
+ * Calculates the total price using the saved daily rate and inclusive reservation dates.
+ */
 fun Reservation.totalPrice(): Double = pricePerDay * days()
 
 /** The short code shown to users, e.g. "A1B2C3D4" */
 fun Reservation.referenceNumber(): String = id.take(8).uppercase()
+/**
+ * Finds the first reservation containing a day, including its start and end dates.
+ *
+ * @param day The day number to look up
+ * @param reservations The reservations to search
+ * @return The first matching reservation, or null if none contains the day
+ */
 fun reservationOn(day: Int, reservations: List<Reservation>): Reservation? =
     reservations.firstOrNull { day in it.startDay..it.endDay }
 
+/**
+ * Results returned when validating or saving a reservation.
+ */
 enum class ReserveResult {
     SAVED,
     TAKEN,           // a chosen day was reserved by someone else first

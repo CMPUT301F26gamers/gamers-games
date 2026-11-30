@@ -1,5 +1,13 @@
 package com.example.campsiteapp
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Shared reservations screen for entrants, campsite owners, and admins.
+ * Groups reservations into Active, Past, and Cancelled tabs, with an All tab for admins.
+ * Provides reservation details, chat access, and cancellation or rejection where allowed.
+ */
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn

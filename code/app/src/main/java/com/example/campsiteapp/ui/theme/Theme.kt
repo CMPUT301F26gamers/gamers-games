@@ -1,5 +1,12 @@
 package com.example.campsiteapp.ui.theme
 
+// "Add minimal KDocs and Comments for the missing files listed"
+// Documentation added by Codex (2026-11-30)
+/*
+ * Compose theme that provides the app's light or dark colors and typography.
+ * Uses dynamic colors on supported Android versions when enabled.
+ */
+
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

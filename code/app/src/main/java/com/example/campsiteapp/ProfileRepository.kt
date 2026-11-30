@@ -36,6 +36,15 @@ class ProfileRepository(
         profilesRef.document(profile.uid).set(profile)
     }
 
+    // "Add minimal KDocs and Comments for the missing files listed"
+    // Documentation added by Codex (2026-11-30)
+    /**
+     * Adds the admin role to the saved profile without replacing its other roles.
+     * Updates the supplied profile after Firestore confirms the write.
+     *
+     * @param profile The profile to promote
+     * @param onComplete Receives true if the role is saved, false otherwise
+     */
     fun makeAdmin(profile: Profile, onComplete: (Boolean) -> Unit) {
         profilesRef.document(profile.uid)
             .update("roles", FieldValue.arrayUnion(Roles.ADMIN.name))
@@ -79,6 +88,13 @@ class ProfileRepository(
             .addOnFailureListener { onComplete(false) }
     }
 
+    /**
+     * Clears the saved profile image and updates the supplied profile on success.
+     * Also clears the current user's local image when it is the same profile.
+     *
+     * @param profile The profile whose image to remove
+     * @param onComplete Receives true if the change is saved, false otherwise
+     */
     fun removeProfilePicture(profile: Profile, onComplete: (Boolean) -> Unit) {
         profilesRef.document(profile.uid).update("profilePicture", null)
             .addOnSuccessListener {
