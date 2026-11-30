@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.firestore
 import java.util.Date
 
@@ -33,6 +34,16 @@ class ProfileRepository(
      */
     fun addProfile(profile: Profile) {
         profilesRef.document(profile.uid).set(profile)
+    }
+
+    fun makeAdmin(profile: Profile, onComplete: (Boolean) -> Unit) {
+        profilesRef.document(profile.uid)
+            .update("roles", FieldValue.arrayUnion(Roles.ADMIN.name))
+            .addOnSuccessListener {
+                profile.addRole(Roles.ADMIN)
+                onComplete(true)
+            }
+            .addOnFailureListener { onComplete(false) }
     }
 
     // This photo implementation was provided via Codex (2026-11-05):
