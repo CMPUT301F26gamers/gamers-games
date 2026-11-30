@@ -78,7 +78,7 @@ fun DashboardScreen(
             DashboardButton("Lottery Invites", navController, "pendingInvites")
 //             }
             DashboardButton("Register Campsite", navController, "registerCampsite")
-            DashboardButton("Lottery Waitlist", navController, "ownerWaitlist")
+            DashboardButton("Lottery Waitlist", navController, "selectLotteryForWaitlist")
             DashboardButton("View Reservations", navController, "ownerReservations")
         }
 

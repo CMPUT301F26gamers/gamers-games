@@ -34,8 +34,8 @@ class OwnerLotteryListTest {
     @Test
     fun test_list_shows_names_dates_and_capacity() {
         val dummyEntrants = listOf(
-            WaitlistEntry("Alice", "01-23-2026"),
-            WaitlistEntry("Bob", "12-01-2020")
+            WaitlistEntry("Alice"),
+            WaitlistEntry("Bob")
         )
 
         composeTestRule.setContent {
@@ -51,18 +51,16 @@ class OwnerLotteryListTest {
 
         // Verify Alice
         composeTestRule.onNodeWithText("Alice").assertExists()
-        composeTestRule.onNodeWithText("Joined: 01-23-2026").assertExists()
 
         // Verify Bob
         composeTestRule.onNodeWithText("Bob").assertExists()
-        composeTestRule.onNodeWithText("Joined: 12-01-2020").assertExists()
     }
 
     @Test
     fun test_draw_complete_shows_won_and_not_selected() {
         val drawnEntrants = listOf(
-            WaitlistEntry("Alice", "01-23-2026", status = "Won"),
-            WaitlistEntry("Bob", "12-01-2020", status = "Not selected")
+            WaitlistEntry("Alice", status = "Won"),
+            WaitlistEntry("Bob", status = "Not selected")
         )
 
         composeTestRule.setContent {
@@ -100,7 +98,7 @@ class OwnerLotteryListTest {
         lottery.waitlist.add("Alice")
         lottery.waitlist.add("Bob")
         lottery.drawAutomatically(java.util.Date())
-        val entrants = lottery.waitlist.map { WaitlistEntry(it, "-", lottery.entrantStatus(it)) }
+        val entrants = lottery.waitlist.map { WaitlistEntry(it, lottery.entrantStatus(it)) }
 
         composeTestRule.setContent {
             OwnerLotteryListScreen(
@@ -120,7 +118,7 @@ class OwnerLotteryListTest {
         val lottery = Lottery(id = "l1", registrationEnd = java.util.Date(Long.MAX_VALUE))
         lottery.waitlist.add("Alice")
         lottery.drawAutomatically(java.util.Date())
-        val entrants = lottery.waitlist.map { WaitlistEntry(it, "-", lottery.entrantStatus(it)) }
+        val entrants = lottery.waitlist.map { WaitlistEntry(it, lottery.entrantStatus(it)) }
 
         composeTestRule.setContent {
             OwnerLotteryListScreen(
