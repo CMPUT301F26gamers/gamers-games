@@ -15,9 +15,14 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val profilesRepository = remember { ProfileRepository() }
     val campsiteRepo = remember { CampsiteRepository() }
-    val lotteryRepo = remember { LotteryRepository() }
-    val reservationRepo = remember { ReservationRepository() }
     val notificationRepo = remember { NotificationRepository() }
+    val lotteryRepo = remember {
+        LotteryRepository(
+            notificationService = NotificationService(notificationRepo),
+            campsiteRepository = campsiteRepo
+        )
+    }
+    val reservationRepo = remember { ReservationRepository() }
 
     NavHost(navController, startDestination = "welcome") {
         composable("welcome") { WelcomeScreen(navController) }
@@ -400,6 +405,17 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 navController = navController,
                 notifications = notifications
             )
+        }
+
+        composable("sentNotifications") {
+            val profile = AppUser.profile
+            if (profile != null) {
+                SentNotificationsScreen(
+                    navController = navController,
+                    notifications = notificationRepo.notifications.filter { it.senderId == profile.uid },
+                    names = profilesRepository.profiles.associate { it.uid to it.name }
+                )
+            }
         }
 
         composable("userNotifications") {
