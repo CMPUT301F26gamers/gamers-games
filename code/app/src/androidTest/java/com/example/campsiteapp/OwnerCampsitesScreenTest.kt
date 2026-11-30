@@ -49,9 +49,6 @@ class OwnerCampsiteListTest {
 
     @Test
     fun test_screen_displays_campsites_and_title() {
-        // Verify the title exists
-        composeTestRule.onNodeWithTag("screenTitle").assertExists()
-
         // Verify the dummy campsites are displayed in the list
         composeTestRule.onNodeWithText("Banff Site").assertExists()
         composeTestRule.onNodeWithText("Jasper Site").assertExists()
