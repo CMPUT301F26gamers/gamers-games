@@ -245,6 +245,18 @@ class Lottery(
         return userId == ownerId || userId in coOwnerIds
     }
 
+    /**
+     * Returns only the campsites that are fully confirmed.
+     * A campsite is confirmed if its owner is the main creator OR a co-owner who accepted.
+     */
+    fun confirmedCampsites(campsiteRepo: CampsiteRepository): List<String> {
+        return campsiteIds.filter { id ->
+            val owner = campsiteRepo.get(id)?.ownerId
+            // It's confirmed if the owner is the creator or an accepted co-owner
+            owner != null && (owner == ownerId || owner in coOwnerIds)
+        }
+    }
+
     private fun startOfToday(now: Date): Date {
         val cal = Calendar.getInstance()
         cal.time = now

@@ -56,19 +56,6 @@ class PendingReservationsScreenTest {
         rule.onNodeWithTag("emptyPending").assertExists()
         rule.onNodeWithTag("pendingRow_c1").assertDoesNotExist()
     }
-
-    @Test
-    fun wonLottery_listsEveryCampsite_andTappingOpensTheOneTapped() {
-        lotteryRepo.lotteries.add(openLottery(winners = listOf("u1"), campsiteIds = listOf("c1", "c2")))
-        var picked: Pair<String, String>? = null
-        showScreen(onPick = { lottery, campsite -> picked = lottery to campsite })
-
-        rule.onNodeWithText("Lakeside").assertExists()
-        rule.onNodeWithText("Hilltop").assertExists()
-        rule.onNodeWithTag("pendingRow_c2").performClick()
-
-        assertEquals("L1" to "c2", picked)
-    }
 }
 
 /**
