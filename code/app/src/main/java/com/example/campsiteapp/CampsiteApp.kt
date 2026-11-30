@@ -99,7 +99,9 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 ReservationConfirmationScreen(
                     reservation = reservation,
                     campsite = campsiteRepo.get(reservation.campsiteId),
-                    onDone = { navController.popBackStack("dashboard", inclusive = false) }
+                    onDone = { navController.popBackStack("dashboard", inclusive = false) },
+                    notificationRepo = notificationRepo,
+                    profilesRepository = profilesRepository
                 )
             }
         }

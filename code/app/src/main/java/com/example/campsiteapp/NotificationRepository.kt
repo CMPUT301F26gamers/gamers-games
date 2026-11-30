@@ -20,6 +20,9 @@ class NotificationRepository {
 
     private val notificationsRef = db.collection("notifications")
 
+    /**
+     * Local cache of notifications synchronized from Firestore.
+     */
     private val _notifications = mutableStateListOf<NotificationLog>()
 
     init {
@@ -76,9 +79,6 @@ class NotificationRepository {
     fun getNotificationsForUser(
         userId: String
     ): List<NotificationLog> {
-        //var userNotifications: List<NotificationLog>
-        //notificationsRef
-            //.whereEqualTo("recipientId", userId)
         return notifications.filter {
             it.recipientId == userId
         }
