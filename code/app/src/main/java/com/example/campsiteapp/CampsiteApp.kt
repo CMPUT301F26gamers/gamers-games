@@ -29,6 +29,11 @@ fun CampSiteApp(modifier: Modifier = Modifier) {
                 profiles = profilesRepository.profiles,
                 onDeleteProfile = { profile ->
                     profilesRepository.cascadeDeleteProfile(profile, campsiteRepo, lotteryRepo)
+                },
+                onMakeAdmin = { profile, done ->
+                    if (AppUser.profile?.hasRole(Roles.ADMIN) == true) {
+                        profilesRepository.makeAdmin(profile, done)
+                    } else done(false)
                 }
             )
         }
